@@ -177,6 +177,37 @@ class GrainOfflineEvalTest {
 				}
 			}
 		}
+		// holdout runs of 2026-11-29 (PR #13 vs PR #14 backends, scored by the other thread on regenerated gold;
+		// S04-1/2/3 have an empty gold answer and are left out). The checker was not tuned on these runs.
+		List<Map<String, Object>> holdout = new ArrayList<>();
+		for (String cfg : List.of("pr13", "pr14")) {
+			Path f = root.resolve("eval/grain/holdout-2026-11-29/" + cfg + "/results.jsonl");
+			if (!Files.exists(f)) {
+				continue;
+			}
+			for (String line : Files.readAllLines(f)) {
+				JsonNode r = M.readTree(line);
+				if (r.path("id").asText().startsWith("S04-") || r.path("final_sql").asText("").isBlank()) {
+					continue;
+				}
+				var v = g.check(r.path("final_sql").asText(), questionWithContext(r));
+				Map<String, Object> m = new LinkedHashMap<>();
+				m.put("run", cfg + "/" + r.path("id").asText());
+				m.put("ex", r.path("ex").isBoolean() ? r.path("ex").asBoolean() : null);
+				m.put("flagged", !v.isEmpty());
+				m.put("violations", v.stream().map(GrainChecker.Violation::describe).toList());
+				m.put("sql", r.path("final_sql").asText());
+				holdout.add(m);
+			}
+		}
+		report.put("holdout_final_sql", holdout.size());
+		report.put("holdout_wrong", holdout.stream().filter(h -> Boolean.FALSE.equals(h.get("ex"))).count());
+		report.put("holdout_wrong_flagged",
+				holdout.stream().filter(h -> Boolean.FALSE.equals(h.get("ex")) && (Boolean) h.get("flagged")).count());
+		report.put("holdout_right", holdout.stream().filter(h -> Boolean.TRUE.equals(h.get("ex"))).count());
+		report.put("holdout_right_flagged",
+				holdout.stream().filter(h -> Boolean.TRUE.equals(h.get("ex")) && (Boolean) h.get("flagged")).count());
+		report.put("holdout_flagged_cases", holdout.stream().filter(h -> (Boolean) h.get("flagged")).toList());
 		report.put("recorded_executed_sql", recorded.size());
 		report.put("recorded_flagged", recorded.stream().filter(r -> (Boolean) r.get("flagged")).count());
 		report.put("recorded_flagged_cases", recorded.stream().filter(r -> (Boolean) r.get("flagged")).toList());
@@ -185,7 +216,9 @@ class GrainOfflineEvalTest {
 		Files.createDirectories(out.getParent());
 		M.writerWithDefaultPrettyPrinter().writeValue(out.toFile(), report);
 		System.out.println("grain_offline ms_per_check=" + report.get("ms_per_check") + " gold=" + gold + " fp=" + fps.size() + " cases=" + n + " wrong_caught=" + caught
-				+ " right_passed=" + rightPass + " recorded_flagged=" + report.get("recorded_flagged") + "/"
+				+ " right_passed=" + rightPass + " holdout_wrong_flagged=" + report.get("holdout_wrong_flagged") + "/"
+				+ report.get("holdout_wrong") + " holdout_right_flagged=" + report.get("holdout_right_flagged") + "/"
+				+ report.get("holdout_right") + " recorded_flagged=" + report.get("recorded_flagged") + "/"
 				+ recorded.size());
 		assertThat(gold).isGreaterThan(0);
 	}
