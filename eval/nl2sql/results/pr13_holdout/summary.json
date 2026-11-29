@@ -1,0 +1,82 @@
+{
+ "n": 128,
+ "sql_questions": 104,
+ "sql_exec_success": 0.9712,
+ "ex": 0.7115,
+ "ex_strict": 0.625,
+ "multi_step_questions": 24,
+ "multi_step_completion": 0.625,
+ "multi_step_key_hit": null,
+ "first_try_exec": 0.7788,
+ "repaired": 20,
+ "guard_blocks": 5,
+ "error_classes": {
+  "EXECUTION": 5,
+  "TABLE_SELECTION": 23,
+  "DIALECT": 10,
+  "COLUMN": 5
+ },
+ "python_runs": 27,
+ "python_degraded": 1,
+ "sql_latency_p50": 36.6,
+ "sql_latency_p90": 70.0,
+ "multi_step_latency_p50": 144.6,
+ "by_task": {
+  "join": {
+   "n": 40,
+   "exec": 1.0,
+   "ex": 0.675,
+   "completed": null
+  },
+  "multi_step": {
+   "n": 24,
+   "exec": 0.7083,
+   "ex": null,
+   "completed": 0.625
+  },
+  "multi_turn": {
+   "n": 24,
+   "exec": 0.9583,
+   "ex": 0.625,
+   "completed": null
+  },
+  "single": {
+   "n": 40,
+   "exec": 0.95,
+   "ex": 0.8,
+   "completed": null
+  }
+ },
+ "by_intent": {
+  "agg": {
+   "n": 24,
+   "exec": 1.0,
+   "ex": 0.75,
+   "completed": 1.0
+  },
+  "cmp": {
+   "n": 24,
+   "exec": 0.9167,
+   "ex": 0.65,
+   "completed": 0.75
+  },
+  "drill": {
+   "n": 28,
+   "exec": 0.8571,
+   "ex": 0.75,
+   "completed": 0.0
+  },
+  "top": {
+   "n": 28,
+   "exec": 0.8571,
+   "ex": 0.55,
+   "completed": 0.5
+  },
+  "trend": {
+   "n": 24,
+   "exec": 1.0,
+   "ex": 0.85,
+   "completed": 1.0
+  }
+ }
+}
