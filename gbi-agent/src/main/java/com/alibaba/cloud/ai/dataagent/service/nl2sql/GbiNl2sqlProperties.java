@@ -94,6 +94,21 @@ public class GbiNl2sqlProperties {
 	/** Metric-rule rejections per SQL step; after that the SQL runs and the violation is noted in the report. */
 	private int maxMetricRejects = 2;
 
+	/**
+	 * Grain checks before a SQL runs (join fan-out, top-N over daily rows, time grain vs question); they share the
+	 * metric-rule reject budget. Grains of the tables come from {@link #tableGrains}.
+	 */
+	private boolean grainCheck = true;
+
+	/** Table grain declarations (unique keys, period column, label). Empty = every table is one row per id. */
+	private String tableGrains = "classpath:gbi/table-grains.yml";
+
+	/**
+	 * Selection: the source tables of the contracted metrics in the question are added to the selected schema (with
+	 * the join path to them), so a metric whose table the recall or the fine selection dropped can still be computed.
+	 */
+	private boolean metricTablePinning = true;
+
 	/** Re-run SQL that read a summary table against the detail table and note disagreement / closed-order share. */
 	private boolean reconcile = true;
 

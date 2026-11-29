@@ -1,0 +1,52 @@
+# 表粒度：一行代表什么（唯一键）。GrainChecker 用它判断"JOIN 之后另一张表的行会不会被重复"（join 错粒度），
+# 以及"按日汇总表排名时有没有先汇总"。
+#
+# 没列出的表 = 一行一个 id。这里只写：
+#   1. 复合粒度的表（日汇总、快照、按月的表、配置表）：keys 写复合唯一键，time 写代表周期的列；
+#   2. 和主表一对一的表：多写一个唯一键（如 trd_presale_order 每单一行，按 order_id 关联不会放大）；
+#   3. 常用表的 label（一行代表什么），写进给模型的提示里。
+# 唯一键按业务约定写，不按"当前数据碰巧唯一"写：例如 oms_fulfillment_order 现有数据里一单一个履约单，
+# 但业务上允许拆单，所以不声明 order_id 唯一。每条都在 MySQL 上核对过 count(*) = count(distinct 键)。
+tables:
+  trd_order:            {keys: [id, order_no], label: "一行一单"}
+  trd_order_item:       {label: "一单多行，每个 SKU 一行"}
+  trd_payment:          {label: "一单可多行（每次支付尝试一行，全量数据 41,474 行对应 39,450 单）"}
+  trd_refund:           {label: "一单可多行（每次退款一行）"}
+  trd_refund_item:      {label: "一次退款多行，每个 SKU 一行"}
+  trd_order_promotion:  {label: "一单多行，每种优惠一行"}
+  trd_order_status_log: {label: "一单多行，每次状态变更一行"}
+  trd_order_tag:        {label: "一单多行，每个标签一行"}
+  oms_fulfillment_order: {label: "一单可多行（拆单时一单多个履约单）"}
+  wms_stockout_record:  {label: "一单可多行（每个缺货 SKU 一行）"}
+  trd_presale_order:    {keys: [id, order_id], label: "一单一行（预售单）"}
+  trd_order_address:    {keys: [id, order_id], label: "一单一行（收货地址快照）"}
+  fin_settlement_item:  {label: "一单可多行（结算明细）"}
+  tms_shipment:         {label: "一个履约单可多个运单"}
+
+  trd_daily_shop_sales:   {keys: [[stat_date, shop_id]], time: stat_date, label: "一行 = 一个店铺一天（日汇总）"}
+  trd_daily_sku_sales:    {keys: [[stat_date, sku_id]], time: stat_date, label: "一行 = 一个 SKU 一天（日汇总）"}
+  mkt_traffic_daily:      {keys: [[stat_date, shop_id, channel_id]], time: stat_date, label: "一行 = 一个店铺一个渠道一天"}
+  mkt_ad_spend:           {keys: [[stat_date, channel_id]], time: stat_date, label: "一行 = 一个渠道一天"}
+  wms_inventory_snapshot: {keys: [[snapshot_date, warehouse_id, sku_id]], time: snapshot_date, label: "一行 = 一个仓一个 SKU 一天（日快照）"}
+  wms_inventory:          {keys: [[warehouse_id, sku_id]], label: "一行 = 一个仓一个 SKU（实时）"}
+  fin_settlement:         {keys: [[shop_id, month_key]], time: month_key, label: "一行 = 一个店铺一个月（结算单）"}
+  fin_sales_target:       {keys: [[shop_id, month_key]], time: month_key, label: "一行 = 一个店铺一个月（目标）"}
+  prd_sku_cost:           {keys: [[sku_id, month_key]], time: month_key, label: "一行 = 一个 SKU 一个月（成本）"}
+  fin_exchange_rate:      {keys: [[rate_date, currency_code]], time: rate_date, label: "一行 = 一个币种一天"}
+  tms_delivery_sla:       {keys: [[warehouse_id, region_id]], label: "一行 = 一个仓到一个区域"}
+  fin_platform_fee:       {keys: [[platform_id, category_id]], label: "一行 = 一个平台一个类目"}
+  dim_date:               {keys: [date_key], label: "一行一天"}
+  dim_currency:           {keys: [code], label: "一行一个币种"}
+
+  # 维表的业务唯一键（编码 / 名称）：按编码或名称关联不会放大
+  trd_aftersale_reason: {keys: [id, code], label: "一行一个售后原因"}
+  trd_order_source:     {keys: [id, code], label: "一行一个订单来源"}
+  prd_spu:              {keys: [id, spu_code], label: "一行一个 SPU"}
+  prd_sku:              {keys: [id, sku_code], label: "一行一个 SKU"}
+  prd_brand:            {keys: [id, name], label: "一行一个品牌"}
+  usr_member:           {keys: [id, member_no], label: "一行一个会员"}
+  mkt_channel:          {keys: [id, code], label: "一行一个渠道"}
+  scm_purchase_order:   {keys: [id, po_no], label: "一行一张采购单"}
+  dim_region:           {keys: [id, region_code, province], label: "一行一个省（带所属大区）"}
+  dim_shop:             {keys: [id, shop_code], label: "一行一个店铺"}
+  dim_platform:         {keys: [id, code, name], label: "一行一个平台"}

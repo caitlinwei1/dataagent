@@ -27,7 +27,12 @@ import java.util.Set;
 public final class MetricContractResolver {
 
 	/** One metric as it applies to this question: the variant (null = general definition) and why it was chosen. */
-	public record Resolved(String metric, String variant, String reason, String definition, List<Rule> rules) {
+	public record Resolved(String metric, String variant, String reason, String definition, List<Rule> rules,
+			List<String> tables, List<String> alternatives) {
+
+		public Resolved(String metric, String variant, String reason, String definition, List<Rule> rules) {
+			this(metric, variant, reason, definition, rules, List.of(), List.of());
+		}
 
 		public Map<String, Object> toState() {
 			Map<String, Object> m = new LinkedHashMap<>();
@@ -35,12 +40,23 @@ public final class MetricContractResolver {
 			m.put("variant", variant);
 			m.put("reason", reason);
 			m.put("definition", definition);
+			m.put("tables", tables == null ? List.of() : tables);
+			m.put("alternatives", alternatives == null ? List.of() : alternatives);
 			return m;
 		}
 
 		/** One line for the evidence and the report. */
 		public String describe() {
 			return metric + "：" + (variant == null ? "通用口径" : "采用「" + variant + "」（" + reason + "）") + "。" + definition;
+		}
+
+		/**
+		 * For the report (not for SQL generation, where it would only invite the model to switch definitions): the
+		 * other definitions of the same name that were not used, empty when the metric has only one.
+		 */
+		public String alternativesText() {
+			return alternatives == null || alternatives.isEmpty() ? ""
+					: "；同名指标的其他口径（本次未采用，需要可以指定）：" + String.join("；", alternatives);
 		}
 
 	}
@@ -75,14 +91,36 @@ public final class MetricContractResolver {
 				}
 			}
 			String scope = m.scope() == null ? "" : "适用范围：" + m.scope();
+			// an ambiguous metric (several definitions under one name) states what it did NOT use, so the reader of
+			// the answer can tell which number this is and ask for the other one
+			List<String> alternatives = new ArrayList<>();
 			if (chosen != null) {
-				out.add(new Resolved(m.name(), chosen.name(), reason, join(chosen.definition(), scope), chosen.rules()));
+				alternatives.add("通用口径（" + firstSentence(m.definition()) + "）");
+			}
+			for (Variant v : m.variants()) {
+				if (v != chosen) {
+					alternatives.add(v.name() + "（" + (v.brand() != null ? "品牌 " + v.brand() : "角色 " + v.role()) + "："
+							+ firstSentence(v.definition()) + "）");
+				}
+			}
+			if (chosen != null) {
+				out.add(new Resolved(m.name(), chosen.name(), reason, join(chosen.definition(), scope), chosen.rules(),
+						chosen.tables().isEmpty() ? m.tables() : chosen.tables(), alternatives));
 			}
 			else {
-				out.add(new Resolved(m.name(), null, null, join(m.definition(), scope), m.rules()));
+				out.add(new Resolved(m.name(), null, null, join(m.definition(), scope), m.rules(), m.tables(),
+						alternatives));
 			}
 		}
 		return out;
+	}
+
+	private static String firstSentence(String s) {
+		if (s == null) {
+			return "";
+		}
+		int i = s.indexOf('。');
+		return i > 0 ? s.substring(0, i) : s;
 	}
 
 	private static String join(String definition, String scope) {
