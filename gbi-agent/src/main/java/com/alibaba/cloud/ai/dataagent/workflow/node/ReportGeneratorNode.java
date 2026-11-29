@@ -184,7 +184,8 @@ public class ReportGeneratorNode implements NodeAction {
 		List<String> contracts = semanticLayer
 			.fromState(state.value(com.alibaba.cloud.ai.dataagent.constant.Constant.GBI_METRIC_CONTRACTS).orElse(null))
 			.stream()
-			.map(r -> r.metric() + "：" + (r.variant() == null ? "通用口径" : r.variant() + "（" + r.reason() + "）"))
+			.map(r -> r.metric() + "：" + (r.variant() == null ? "通用口径" : r.variant() + "（" + r.reason() + "）")
+					+ r.alternativesText())
 			.toList();
 		Map<String, String> recon = StateUtil.getObjectValue(state,
 				com.alibaba.cloud.ai.dataagent.constant.Constant.GBI_RECON_NOTES, Map.class, new HashMap<>());

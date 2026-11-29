@@ -16,6 +16,10 @@
 #   fix               模型按提示重写一次仍不满足时，由系统确定性补上的条件：{table, where}，{t} 换成该表在 SQL 里的别名
 #                     （只用于“漏了某个条件”这类能机械补齐的规则；用错表、用错字段不自动改）
 #
+# tables：这个口径的来源表。问题命中该指标时，这些表会被强制补进选表结果（连同关联路径上的表），
+#   防止向量召回或模型精选把它丢掉、只剩一张"看起来也能算"的汇总表（B6：销售额只召回了日汇总表）。
+#   变体可以写自己的 tables，不写就用指标的。
+#
 # scope：口径的适用范围（写进证据，防止模型把指标的过滤条件套到诊断步骤上）。
 #
 # variants：按品牌合同 / 角色覆盖口径。从上到下第一个匹配的生效，整体替换 definition 和 rules。
@@ -37,6 +41,7 @@ brands:
 metrics:
   - name: 销售额
     triggers: [销售额, 营业额, 销售收入, 卖了多少钱]
+    tables: [trd_order]
     definition: "实付金额 SUM(trd_order.pay_amount)，只算已支付订单，必须排除取消/关闭订单（order_status NOT IN ('CANCELLED','CLOSED')）；按商品/类目统计时用 trd_order_item.pay_share 并关联 trd_order 排除取消/关闭。不能用日汇总表 trd_daily_shop_sales.paid_amount（含支付后被关闭的订单）。"
     scope: "这个排除条件只用于算“销售额”这个数本身。分析下降原因时，按订单状态拆分、查退款、查缺货的步骤不要排除取消/关闭订单，否则支付后因缺货被关闭的订单会被一起过滤掉，根因就看不到了。"
     rules:
@@ -59,6 +64,7 @@ metrics:
             hint: "青岚合同口径：销售额 = SUM(pay_amount) / 1.13（不含税），并排除 order_status IN ('CANCELLED','CLOSED')"
       - name: 财务确认口径
         when: {role: finance}
+        tables: [trd_daily_shop_sales, trd_refund]
         definition: "财务看的销售额 = 退款后净额：实付金额减去退款成功金额（按退款成功时间归属）；按天按店铺可直接用 trd_daily_shop_sales.net_sales。"
         rules:
           - require_any_source: [trd_daily_shop_sales.net_sales, trd_refund.refund_amount]
@@ -66,6 +72,7 @@ metrics:
 
   - name: GMV
     triggers: [GMV, 成交总额, 商品交易总额, 交易额]
+    tables: [trd_order]
     definition: "已支付订单 SUM(trd_order.total_amount + trd_order.freight_amount)，不扣优惠、不扣退款；不按 order_status 过滤，支付后关闭/退款的订单也计入。"
     rules:
       - when_aggregates: [trd_order.total_amount]
@@ -74,6 +81,7 @@ metrics:
 
   - name: 大促GMV
     triggers: [双11期间, 双11 GMV, 618期间, 大促期间, 年货节期间]
+    tables: [trd_order, trd_presale_order]
     definition: "金额同 GMV；时间归属：预售订单按尾款支付时间 trd_presale_order.balance_paid_at，普通订单按 paid_at。"
     rules:
       - when_aggregates: [trd_order.total_amount]
@@ -83,6 +91,7 @@ metrics:
 
   - name: 我方收入
     triggers: [收入, 营收, 确认收入, 我们赚了多少]
+    tables: [fin_settlement]
     definition: "SUM(fin_settlement.revenue_amount)，按业务月 month_key 归属；代运营品牌只确认服务费。不能用 GMV 或实付金额当收入。"
     rules:
       - require_any_source: [fin_settlement.revenue_amount]
@@ -91,6 +100,7 @@ metrics:
 
   - name: 退款金额
     triggers: [退款金额, 退款额, 退了多少钱]
+    tables: [trd_refund]
     definition: "SUM(trd_refund.refund_amount)，只算 refund_status='SUCCESS'，按 refunded_at 归属。"
     rules:
       - when_aggregates: [trd_refund.refund_amount]
@@ -100,6 +110,7 @@ metrics:
 
   - name: 可用库存（历史日期）
     triggers: [可用库存, 可售库存, 可卖库存]
+    tables: [wms_inventory_snapshot]
     question_pattern: "\\d{1,2}月\\d{1,2}日|\\d{4}-\\d{2}-\\d{2}"
     definition: "问某一天的可用库存用日快照 wms_inventory_snapshot.available_qty（按 snapshot_date）；实时表 wms_inventory 只有当前时点。"
     rules:
@@ -108,6 +119,7 @@ metrics:
 
   - name: 已完成订单（跨平台）
     triggers: [已完成]
+    tables: [trd_order]
     definition: "跨平台统计用统一状态 trd_order.order_status='COMPLETED'；platform_status 是各平台原始状态码，不能跨平台过滤。"
     rules:
       - forbid_filters: [trd_order.platform_status]

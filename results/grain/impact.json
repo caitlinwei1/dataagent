@@ -1,0 +1,395 @@
+[
+ {
+  "id": "J03-3",
+  "source": "agent:sample40/upstream_recall",
+  "kind": "FANOUT",
+  "rows_wrong": 1,
+  "rows_right": 1,
+  "measure": "sales_amount",
+  "total_wrong": "287519.35",
+  "total_right": "141837.82",
+  "inflation_pct": 102.71,
+  "groups_compared": 1,
+  "groups_inflated": 1,
+  "max_group_inflation_pct": 102.71,
+  "sample_wrong": [
+   [
+    "青岚",
+    "287519.35"
+   ]
+  ],
+  "sample_right": [
+   [
+    "青岚",
+    "141837.82"
+   ]
+  ],
+  "note": "按品牌拆金额却用了订单级 pay_amount：一单几个 SKU 就算几遍。为了只看粒度这一个错误，两条 SQL 都先把类目层级改对（原 SQL 用叶子类目匹配一级类目名，0 行，是另一类错误）"
+ },
+ {
+  "id": "J13-1",
+  "source": "agent:sample40/upstream_recall",
+  "kind": "FANOUT",
+  "rows_wrong": 1,
+  "rows_right": 1,
+  "measure": "sales_amount",
+  "total_wrong": "2098973.22",
+  "total_right": "1074941.72",
+  "inflation_pct": 95.26,
+  "groups_compared": 1,
+  "groups_inflated": 1,
+  "max_group_inflation_pct": 95.26,
+  "sample_wrong": [
+   [
+    "非自有品牌",
+    "2098973.22"
+   ]
+  ],
+  "sample_right": [
+   [
+    "非自有品牌",
+    "1074941.72"
+   ]
+  ],
+  "note": "同上"
+ },
+ {
+  "id": "B5",
+  "source": "agent:baozun/B5.json",
+  "kind": "FANOUT",
+  "rows_wrong": 8,
+  "rows_right": 8,
+  "measure": "gmv",
+  "total_wrong": "1427342.11",
+  "total_right": "1427342.11",
+  "inflation_pct": 0.0,
+  "groups_compared": 8,
+  "groups_inflated": 0,
+  "max_group_inflation_pct": 0.0,
+  "sample_wrong": [
+   [
+    "澄野",
+    "67730.49"
+   ],
+   [
+    "北纬",
+    "97855.89"
+   ],
+   [
+    "朵朵熊",
+    "93726.07"
+   ]
+  ],
+  "sample_right": [
+   [
+    "澄野",
+    "67730.49"
+   ],
+   [
+    "北纬",
+    "97855.89"
+   ],
+   [
+    "朵朵熊",
+    "93726.07"
+   ]
+  ],
+  "note": "用优惠明细表判断“是否参加双11活动”，一单用了几种优惠就算几遍 GMV（这里只隔离粒度问题，活动口径本身另见 11/12）。当前数据的 dim_shop 没有 is_deleted 列，两条 SQL 都去掉了这一行"
+ },
+ {
+  "id": "B6-warehouse",
+  "source": "agent:baozun/B6.sem-r1.json",
+  "kind": "FANOUT",
+  "rows_wrong": 1,
+  "rows_right": 1,
+  "measure": "stockout_count",
+  "total_wrong": "19",
+  "total_right": "19",
+  "inflation_pct": 0.0,
+  "groups_compared": 1,
+  "groups_inflated": 0,
+  "max_group_inflation_pct": 0.0,
+  "sample_wrong": [
+   [
+    "华东区域仓",
+    "19",
+    "26"
+   ]
+  ],
+  "sample_right": [
+   [
+    "华东区域仓",
+    "19",
+    "26"
+   ]
+  ],
+  "note": "缺货记录按退款单关联：一单若有多条退款记录，缺货件数会被重复；当前数据一单至多一条退款，数字不变（潜在风险）"
+ },
+ {
+  "id": "P07-1",
+  "source": "agent:sample40/v2",
+  "kind": "FANOUT",
+  "rows_wrong": 4,
+  "rows_right": 4,
+  "measure": "total_pay_amount",
+  "total_wrong": "1146319.76",
+  "total_right": "1146319.76",
+  "inflation_pct": 0.0,
+  "groups_compared": 4,
+  "groups_inflated": 0,
+  "max_group_inflation_pct": 0.0,
+  "sample_wrong": [
+   [
+    "京东",
+    "324075.91",
+    "279",
+    "27"
+   ],
+   [
+    "天猫",
+    "383583.75",
+    "475",
+    "48"
+   ],
+   [
+    "抖音",
+    "392530.09",
+    "295",
+    "34"
+   ]
+  ],
+  "sample_right": [
+   [
+    "京东",
+    "324075.91",
+    "279",
+    "27"
+   ],
+   [
+    "天猫",
+    "383583.75",
+    "475",
+    "48"
+   ],
+   [
+    "抖音",
+    "392530.09",
+    "295",
+    "34"
+   ]
+  ],
+  "note": "订单金额和退款单 LEFT JOIN：一单多次退款时支付金额被放大；当前数据一单至多一条退款，数字不变（潜在风险）"
+ },
+ {
+  "id": "J02-1",
+  "source": "agent:sample40/v2",
+  "kind": "DETAIL_ROWS",
+  "rows_wrong": 3,
+  "rows_right": 3,
+  "wrong": [
+   [
+    "SKU00777",
+    "大号/1"
+   ],
+   [
+    "SKU01214",
+    "红色/1"
+   ],
+   [
+    "SKU00373",
+    "黑色/3"
+   ]
+  ],
+  "right": [
+   [
+    "SKU00777",
+    "大号/1"
+   ],
+   [
+    "SKU01005",
+    "红色/4"
+   ],
+   [
+    "SKU00373",
+    "黑色/3"
+   ]
+  ],
+  "overlap_of_top": 2,
+  "note": "日汇总表直接排序：取到的是“单日销量最高的 3 个 SKU-日”"
+ },
+ {
+  "id": "M10-2",
+  "source": "agent:sample40/v2",
+  "kind": "TIME_GRAIN",
+  "rows_wrong": 31,
+  "rows_right": 2,
+  "wrong": [
+   [
+    "15406.67",
+    "2026-03-01"
+   ],
+   [
+    "7260.69",
+    "2026-03-02"
+   ],
+   [
+    "18915.34",
+    "2026-03-03"
+   ],
+   [
+    "22103.31",
+    "2026-03-04"
+   ],
+   [
+    "21787.01",
+    "2026-03-05"
+   ]
+  ],
+  "right": [
+   [
+    "2026-02",
+    "375880.72"
+   ],
+   [
+    "2026-03",
+    "554064.04"
+   ]
+  ],
+  "note": "问的是月环比，SQL 按日分组只给出 3 月 31 行，没有 2 月，也没有每月合计"
+ },
+ {
+  "id": "C1-category",
+  "source": "crafted",
+  "kind": "FANOUT",
+  "rows_wrong": 6,
+  "rows_right": 6,
+  "measure": "sales",
+  "total_wrong": "2978798.76",
+  "total_right": "1488230.73",
+  "inflation_pct": 100.16,
+  "groups_compared": 6,
+  "groups_inflated": 6,
+  "max_group_inflation_pct": 116.7,
+  "sample_wrong": [
+   [
+    "美妆个护",
+    "267861.89"
+   ],
+   [
+    "数码家电",
+    "2051333.43"
+   ],
+   [
+    "母婴玩具",
+    "226948.03"
+   ]
+  ],
+  "sample_right": [
+   [
+    "美妆个护",
+    "131068.28"
+   ],
+   [
+    "数码家电",
+    "1035701.33"
+   ],
+   [
+    "母婴玩具",
+    "105069.75"
+   ]
+  ],
+  "note": "宝尊按品类复盘的常见问法；类目在明细上，金额在订单上"
+ },
+ {
+  "id": "C2-paychannel",
+  "source": "crafted",
+  "kind": "FANOUT",
+  "rows_wrong": 4,
+  "rows_right": 4,
+  "measure": "paid",
+  "total_wrong": "1597680.84",
+  "total_right": "1513339.71",
+  "inflation_pct": 5.57,
+  "groups_compared": 4,
+  "groups_inflated": 2,
+  "max_group_inflation_pct": 7.51,
+  "sample_wrong": [
+   [
+    "ALIPAY",
+    "724832.36"
+   ],
+   [
+    "WECHAT",
+    "600228.59"
+   ],
+   [
+    "CARD",
+    "209034.33"
+   ]
+  ],
+  "sample_right": [
+   [
+    "ALIPAY",
+    "682403.40"
+   ],
+   [
+    "WECHAT",
+    "558316.42"
+   ],
+   [
+    "CARD",
+    "209034.33"
+   ]
+  ],
+  "note": "支付单一单可多次尝试（失败重试），按支付单关联订单金额会重复"
+ },
+ {
+  "id": "C3-target",
+  "source": "crafted",
+  "kind": "FANOUT",
+  "rows_wrong": 12,
+  "rows_right": 12,
+  "measure": "sales",
+  "total_wrong": "35744033.52",
+  "total_right": "1489334.73",
+  "inflation_pct": 2300.0,
+  "groups_compared": 12,
+  "groups_inflated": 12,
+  "max_group_inflation_pct": 2300.0,
+  "sample_wrong": [
+   [
+    "青岚天猫官方旗舰店",
+    "1253552.88",
+    "0.007424"
+   ],
+   [
+    "星屿抖音官方旗舰店",
+    "8934851.52",
+    "0.008164"
+   ],
+   [
+    "朵朵熊天猫官方旗舰店",
+    "1397433.12",
+    "0.006132"
+   ]
+  ],
+  "sample_right": [
+   [
+    "曜石天猫官方旗舰店",
+    "346032.48",
+    "1.076047"
+   ],
+   [
+    "曜石京东官方旗舰店",
+    "317383.37",
+    "0.870260"
+   ],
+   [
+    "栖木天猫官方旗舰店",
+    "35993.90",
+    "0.922481"
+   ]
+  ],
+  "note": "目标表一行 = 店铺×月，只按店铺关联会把每笔订单乘上目标表的月份数"
+ }
+]
