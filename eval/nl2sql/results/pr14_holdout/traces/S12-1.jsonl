@@ -1,0 +1,257 @@
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "IntentRecognitionNode", "textType": "TEXT", "text": "正在进行意图识别...\n", "error": false, "complete": false, "_t": 0.02}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "IntentRecognitionNode", "textType": "JSON", "text": "{\"", "error": false, "complete": false, "_t": 1.32}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "IntentRecognitionNode", "textType": "JSON", "text": "classification\": \"", "error": false, "complete": false, "_t": 1.42}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "IntentRecognitionNode", "textType": "JSON", "text": "《可能的数据", "error": false, "complete": false, "_t": 1.46}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "IntentRecognitionNode", "textType": "JSON", "text": "分析请求》", "error": false, "complete": false, "_t": 1.52}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "IntentRecognitionNode", "textType": "JSON", "text": "\"}", "error": false, "complete": false, "_t": 1.55}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "IntentRecognitionNode", "textType": "TEXT", "text": "\n意图识别完成！\n", "error": false, "complete": false, "_t": 1.55}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "TEXT", "text": "正在查询重写以更好召回evidence...\n", "error": false, "complete": false, "_t": 1.56}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "JSON", "text": "{\"", "error": false, "complete": false, "_t": 2.69}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "JSON", "text": "stand", "error": false, "complete": false, "_t": 2.71}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "JSON", "text": "alone_query\":", "error": false, "complete": false, "_t": 2.8}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "JSON", "text": " \"对比", "error": false, "complete": false, "_t": 2.88}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "JSON", "text": "2026年4", "error": false, "complete": false, "_t": 3.01}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "JSON", "text": "月和2026", "error": false, "complete": false, "_t": 3.17}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "JSON", "text": "年3月的支付订单", "error": false, "complete": false, "_t": 3.21}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "JSON", "text": "数\"}", "error": false, "complete": false, "_t": 3.24}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "TEXT", "text": "\n查询重写完成！\n", "error": false, "complete": false, "_t": 3.24}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "TEXT", "text": "重写后查询：\n", "error": false, "complete": false, "_t": 3.9}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "TEXT", "text": "对比2026年4月和2026年3月的支付订单数\n", "error": false, "complete": false, "_t": 3.9}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "TEXT", "text": "正在获取证据...", "error": false, "complete": false, "_t": 3.9}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "TEXT", "text": "已找到 8 条相关证据文档，如下是文档的部分信息\n", "error": false, "complete": false, "_t": 3.9}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "TEXT", "text": "证据1: 业务名词: 订单数, 说明: 默认指支付订单数；“下单数”则不加支付条件。；公式：COUNT(DISTINCT trd_order.id)；过滤：trd_order.paid_at IS NOT NU...\n", "error": false, "complete": false, "_t": 3.9}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "TEXT", "text": "证据2: 业务名词: 下单数, 说明: 含未支付、已取消的订单，按 created_at 归属。；公式：COUNT(trd_order.id)；涉及：trd_order, 同义词: 下单量,创建订单数\n", "error": false, "complete": false, "_t": 3.9}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "TEXT", "text": "证据3: 业务名词: INSTALLMENT, 说明: 支付方式取值，对应 trd_order.pay_type = 'INSTALLMENT', 同义词: \n", "error": false, "complete": false, "_t": 3.9}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "TEXT", "text": "证据4: 业务名词: 买家数, 说明: 公式：COUNT(DISTINCT trd_order.member_id)；过滤：trd_order.paid_at IS NOT NULL；涉及：trd_order,...\n", "error": false, "complete": false, "_t": 3.9}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "TEXT", "text": "证据5: 业务名词: 人均消费, 说明: 公式：实付金额 / 支付买家数；涉及：trd_order, 同义词: ARPU,人均实付\n", "error": false, "complete": false, "_t": 3.9}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "TEXT", "text": "证据6: 业务名词: 实付金额, 说明: 用户实际支付的钱 = 商品总额 - 优惠总额 + 运费。；公式：SUM(trd_order.pay_amount)；过滤：trd_order.paid_at IS NO...\n", "error": false, "complete": false, "_t": 3.9}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "TEXT", "text": "证据7: 业务名词: 发货率, 说明: 公式：支付后48小时内揽收的订单数 / 支付订单数；涉及：trd_order, oms_fulfillment_order, tms_shipment, 同义词: 48小...\n", "error": false, "complete": false, "_t": 3.9}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "EvidenceRecallNode", "textType": "TEXT", "text": "证据8: 业务名词: 客诉率, 说明: 公式：客诉工单数 / 支付订单数；涉及：trd_complaint, trd_order, 同义词: 投诉率\n", "error": false, "complete": false, "_t": 3.9}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "TEXT", "text": "正在进行问题增强...\n", "error": false, "complete": false, "_t": 3.9}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "{\n", "error": false, "complete": false, "_t": 5.23}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "  \"canonical", "error": false, "complete": false, "_t": 5.32}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "_query\": \"", "error": false, "complete": false, "_t": 5.36}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "对比2", "error": false, "complete": false, "_t": 5.47}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "026年4月", "error": false, "complete": false, "_t": 5.58}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "（>= '2", "error": false, "complete": false, "_t": 5.69}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "026-", "error": false, "complete": false, "_t": 5.8}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "04-01'", "error": false, "complete": false, "_t": 5.89}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": " AND < '20", "error": false, "complete": false, "_t": 6.02}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "26-05-", "error": false, "complete": false, "_t": 6.18}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "01'）与", "error": false, "complete": false, "_t": 6.26}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "2026年3", "error": false, "complete": false, "_t": 6.39}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "月（>= '20", "error": false, "complete": false, "_t": 6.54}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "26-03-", "error": false, "complete": false, "_t": 6.66}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "01' AND < '", "error": false, "complete": false, "_t": 6.79}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "2026-0", "error": false, "complete": false, "_t": 6.94}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "4-01'）", "error": false, "complete": false, "_t": 7.05}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "的支付订单数（", "error": false, "complete": false, "_t": 7.12}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "即订单数，", "error": false, "complete": false, "_t": 7.28}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "定义为COUNT(DISTINCT", "error": false, "complete": false, "_t": 7.41}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": " trd_order.id)，", "error": false, "complete": false, "_t": 7.48}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "过滤条件：tr", "error": false, "complete": false, "_t": 7.58}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "d_order.paid_at IS", "error": false, "complete": false, "_t": 7.73}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": " NOT NULL）\",\n  \"", "error": false, "complete": false, "_t": 7.87}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "expanded_queries\": [\n    \"", "error": false, "complete": false, "_t": 7.93}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "分别统计20", "error": false, "complete": false, "_t": 8.06}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "26年3月和", "error": false, "complete": false, "_t": 8.2}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "2026年4", "error": false, "complete": false, "_t": 8.36}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "月的支付订单数量", "error": false, "complete": false, "_t": 8.39}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "，并进行对比分析", "error": false, "complete": false, "_t": 8.56}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "\",\n    \"计算20", "error": false, "complete": false, "_t": 8.66}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "26年3月（", "error": false, "complete": false, "_t": 8.79}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": ">= '2026", "error": false, "complete": false, "_t": 8.95}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "-03-01", "error": false, "complete": false, "_t": 9.05}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "' AND < '20", "error": false, "complete": false, "_t": 9.19}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "26-04-", "error": false, "complete": false, "_t": 9.34}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "01'）和2", "error": false, "complete": false, "_t": 9.45}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "026年4月", "error": false, "complete": false, "_t": 9.58}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "（>= '202", "error": false, "complete": false, "_t": 9.73}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "6-04-0", "error": false, "complete": false, "_t": 9.85}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "1' AND < '2", "error": false, "complete": false, "_t": 9.98}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "026-05", "error": false, "complete": false, "_t": 10.13}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "-01'）的", "error": false, "complete": false, "_t": 10.24}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "成交单数（即", "error": false, "complete": false, "_t": 10.31}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "支付订单数），", "error": false, "complete": false, "_t": 10.45}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "并比较两者差异", "error": false, "complete": false, "_t": 10.53}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "\",\n    \"对比20", "error": false, "complete": false, "_t": 10.66}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "26年3月与", "error": false, "complete": false, "_t": 10.81}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "2026年4", "error": false, "complete": false, "_t": 10.92}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "月的订单数（", "error": false, "complete": false, "_t": 11.04}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "要求仅统计已", "error": false, "complete": false, "_t": 11.12}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "支付订单，按", "error": false, "complete": false, "_t": 11.23}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "paid_at非空", "error": false, "complete": false, "_t": 11.25}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": "过滤）\"\n ", "error": false, "complete": false, "_t": 11.32}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "JSON", "text": " ]\n}", "error": false, "complete": false, "_t": 11.35}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "QueryEnhanceNode", "textType": "TEXT", "text": "\n问题增强完成！\n", "error": false, "complete": false, "_t": 11.35}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SchemaRecallNode", "textType": "TEXT", "text": "开始初步召回Schema信息...\n", "error": false, "complete": false, "_t": 13.29}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SchemaRecallNode", "textType": "TEXT", "text": "初步表信息召回完成，数量: 10，表名: trd_order, fin_settlement, trd_order_status_log, trd_order_promotion, trd_payment, trd_order_cancel, trd_presale_order, trd_compensation, fin_settlement_item, trd_order_invoice\n", "error": false, "complete": false, "_t": 13.29}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SchemaRecallNode", "textType": "TEXT", "text": "初步Schema信息召回完成.\n", "error": false, "complete": false, "_t": 13.3}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "TableRelationNode", "textType": "TEXT", "text": "开始构建初始Schema...\n", "error": false, "complete": false, "_t": 13.32}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "TableRelationNode", "textType": "TEXT", "text": "初始Schema构建完成.\n", "error": false, "complete": false, "_t": 13.32}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "TableRelationNode", "textType": "TEXT", "text": "正在选择合适的数据表...\n\n", "error": false, "complete": false, "_t": 13.32}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "TableRelationNode", "textType": "JSON", "text": "[\"", "error": false, "complete": false, "_t": 15.11}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "TableRelationNode", "textType": "JSON", "text": "trd_order", "error": false, "complete": false, "_t": 15.17}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "TableRelationNode", "textType": "JSON", "text": "\"]", "error": false, "complete": false, "_t": 15.2}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "TableRelationNode", "textType": "TEXT", "text": "\n\n选择数据表完成。\n", "error": false, "complete": false, "_t": 15.21}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "TableRelationNode", "textType": "TEXT", "text": "开始处理Schema选择...\n", "error": false, "complete": false, "_t": 15.21}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "TableRelationNode", "textType": "TEXT", "text": "Schema选择处理完成.\n", "error": false, "complete": false, "_t": 15.21}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "正在进行可行性评估...\n", "error": false, "complete": false, "_t": 15.22}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "【", "error": false, "complete": false, "_t": 16.35}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "需求", "error": false, "complete": false, "_t": 16.38}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "类型", "error": false, "complete": false, "_t": 16.4}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "】：", "error": false, "complete": false, "_t": 16.51}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "《数据分析》  \n【语", "error": false, "complete": false, "_t": 16.64}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "种类型】：《", "error": false, "complete": false, "_t": 16.73}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "中文》  \n【需求", "error": false, "complete": false, "_t": 16.84}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "内容】：对比", "error": false, "complete": false, "_t": 16.91}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "2026", "error": false, "complete": false, "_t": 17.06}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "年4月（>=", "error": false, "complete": false, "_t": 17.15}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": " '2026-", "error": false, "complete": false, "_t": 17.28}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "04-01'", "error": false, "complete": false, "_t": 17.43}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": " AND < '202", "error": false, "complete": false, "_t": 17.54}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "6-05-0", "error": false, "complete": false, "_t": 17.68}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "1'）与20", "error": false, "complete": false, "_t": 17.81}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "26年3月（", "error": false, "complete": false, "_t": 17.96}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": ">= '2026", "error": false, "complete": false, "_t": 18.07}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "-03-01", "error": false, "complete": false, "_t": 18.2}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "' AND < '20", "error": false, "complete": false, "_t": 18.36}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "26-04-", "error": false, "complete": false, "_t": 18.47}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "01'）的支付", "error": false, "complete": false, "_t": 18.6}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "订单数（即", "error": false, "complete": false, "_t": 18.64}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "订单数，定义", "error": false, "complete": false, "_t": 18.75}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "为COUNT(DIST", "error": false, "complete": false, "_t": 18.86}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "INCT trd_order.id)，", "error": false, "complete": false, "_t": 19.01}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "过滤条件：trd", "error": false, "complete": false, "_t": 19.13}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "_order.paid_at IS NOT", "error": false, "complete": false, "_t": 19.24}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": " NULL）  \n\n---", "error": false, "complete": false, "_t": 19.34}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "  \n**判断依据**：", "error": false, "complete": false, "_t": 19.46}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "  \n- 【规范化", "error": false, "complete": false, "_t": 19.54}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "查询】核心指标", "error": false, "complete": false, "_t": 19.61}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "为“支付订单", "error": false, "complete": false, "_t": 19.72}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "数”，明确指向", "error": false, "complete": false, "_t": 19.81}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "业务术语表中定义", "error": false, "complete": false, "_t": 19.94}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "的 **“订单数”", "error": false, "complete": false, "_t": 20.05}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "** —— ", "error": false, "complete": false, "_t": 20.14}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "说明中清晰指出", "error": false, "complete": false, "_t": 20.23}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "：“默认指支付订单", "error": false, "complete": false, "_t": 20.34}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "数；过滤：`", "error": false, "complete": false, "_t": 20.46}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "trd_order.paid_at", "error": false, "complete": false, "_t": 20.58}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": " IS NOT NULL`", "error": false, "complete": false, "_t": 20.69}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "；公式：`COUNT(D", "error": false, "complete": false, "_t": 20.83}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "ISTINCT trd_order.id", "error": false, "complete": false, "_t": 20.91}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": ")`”。  \n- 【", "error": false, "complete": false, "_t": 21.07}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "召回的数据库Schema】", "error": false, "complete": false, "_t": 21.13}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "中，`trd", "error": false, "complete": false, "_t": 21.26}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "_order` 表完整", "error": false, "complete": false, "_t": 21.37}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "包含所需字段：  \n", "error": false, "complete": false, "_t": 21.48}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "  - `id`（", "error": false, "complete": false, "_t": 21.61}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "主键，用于", "error": false, "complete": false, "_t": 21.67}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": " `COUNT(DIST", "error": false, "complete": false, "_t": 21.77}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "INCT id)`）  \n", "error": false, "complete": false, "_t": 21.93}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "  - `paid", "error": false, "complete": false, "_t": 21.99}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "_at`（DAT", "error": false, "complete": false, "_t": 22.05}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "ETIME 类型，支持", "error": false, "complete": false, "_t": 22.18}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": " `IS NOT NULL`", "error": false, "complete": false, "_t": 22.29}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": " 判断）  \n ", "error": false, "complete": false, "_t": 22.4}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": " - 时间字段 `", "error": false, "complete": false, "_t": 22.48}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "paid_at`", "error": false, "complete": false, "_t": 22.56}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": " 可直接用于按", "error": false, "complete": false, "_t": 22.67}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "支付时间切分", "error": false, "complete": false, "_t": 22.78}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "月份（符合查询", "error": false, "complete": false, "_t": 22.85}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "要求的半开区间逻辑", "error": false, "complete": false, "_t": 22.94}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "）。  \n- 【", "error": false, "complete": false, "_t": 23.08}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "参考信息 (Evidence)】", "error": false, "complete": false, "_t": 23.18}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "不仅确认了“订单", "error": false, "complete": false, "_t": 23.31}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "数”的标准定义，还", "error": false, "complete": false, "_t": 23.43}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "**显式提供了", "error": false, "complete": false, "_t": 23.49}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "2026", "error": false, "complete": false, "_t": 23.59}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "年3月、", "error": false, "complete": false, "_t": 23.71}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "4月的精确SQL", "error": false, "complete": false, "_t": 23.84}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "时间范围写法**", "error": false, "complete": false, "_t": 23.9}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "（`>= '", "error": false, "complete": false, "_t": 24.01}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "2026-0", "error": false, "complete": false, "_t": 24.16}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "3-01' AND", "error": false, "complete": false, "_t": 24.27}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": " < '2026", "error": false, "complete": false, "_t": 24.41}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "-04-01", "error": false, "complete": false, "_t": 24.57}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "'` 等），", "error": false, "complete": false, "_t": 24.67}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "完全匹配查询中的", "error": false, "complete": false, "_t": 24.71}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "时间条件，无需", "error": false, "complete": false, "_t": 24.8}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "推算或歧", "error": false, "complete": false, "_t": 24.94}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "义解释。  \n-", "error": false, "complete": false, "_t": 25.05}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": " 无模糊术语", "error": false, "complete": false, "_t": 25.09}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "（如“最好", "error": false, "complete": false, "_t": 25.22}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "”“热门”）、", "error": false, "complete": false, "_t": 25.35}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "无缺失关键字段（如", "error": false, "complete": false, "_t": 25.46}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "无 `paid_at` 或", "error": false, "complete": false, "_t": 25.61}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "无 `id`）、", "error": false, "complete": false, "_t": 25.68}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "无跨表不可", "error": false, "complete": false, "_t": 25.75}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "达逻辑（本", "error": false, "complete": false, "_t": 25.88}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "需求仅依赖单", "error": false, "complete": false, "_t": 25.95}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "表 `trd", "error": false, "complete": false, "_t": 26.06}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "_order`，且", "error": false, "complete": false, "_t": 26.16}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": " `paid_at` 和", "error": false, "complete": false, "_t": 26.25}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": " `id`", "error": false, "complete": false, "_t": 26.34}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": " 均存在）。  \n\n", "error": false, "complete": false, "_t": 26.48}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "✅ 所有要素", "error": false, "complete": false, "_t": 26.56}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "均可在 Schema +", "error": false, "complete": false, "_t": 26.65}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": " Evidence 中直接、无", "error": false, "complete": false, "_t": 26.76}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "歧义地实现", "error": false, "complete": false, "_t": 26.86}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "，满足“乐观", "error": false, "complete": false, "_t": 26.9}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "包容”原则，", "error": false, "complete": false, "_t": 27.04}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "应直接进入数据分析", "error": false, "complete": false, "_t": 27.07}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "阶段。", "error": false, "complete": false, "_t": 27.1}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "FeasibilityAssessmentNode", "textType": "TEXT", "text": "可行性评估完成！\n", "error": false, "complete": false, "_t": 27.1}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "PlannerNode", "textType": "JSON", "text": "{\n  \"thought_process\" : \"根据问题生成SQL\",\n  \"execution_plan\" : [ {\n    \"step\" : 1,\n    \"tool_to_use\" : \"SQL_GENERATE_NODE\",\n    \"tool_parameters\" : {\n      \"instruction\" : \"SQL生成\"\n    }\n  } ]\n}", "error": false, "complete": false, "_t": 27.11}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "TEXT", "text": "开始生成SQL...\n", "error": false, "complete": false, "_t": 27.13}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "select", "error": false, "complete": false, "_t": 28.22}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " count", "error": false, "complete": false, "_t": 28.24}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "(dist", "error": false, "complete": false, "_t": 28.26}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "inct `", "error": false, "complete": false, "_t": 28.39}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "id`) as `order", "error": false, "complete": false, "_t": 28.48}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "_count`, case when", "error": false, "complete": false, "_t": 28.57}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " `paid_at` >=", "error": false, "complete": false, "_t": 28.68}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " '2026-", "error": false, "complete": false, "_t": 28.81}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "04-01'", "error": false, "complete": false, "_t": 28.96}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " and `paid_at` <", "error": false, "complete": false, "_t": 29.07}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " '2026-", "error": false, "complete": false, "_t": 29.2}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "05-01'", "error": false, "complete": false, "_t": 29.36}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " then '2026", "error": false, "complete": false, "_t": 29.45}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "-04' when", "error": false, "complete": false, "_t": 29.58}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " `paid_at` >=", "error": false, "complete": false, "_t": 29.69}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " '2026-", "error": false, "complete": false, "_t": 29.82}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "03-01'", "error": false, "complete": false, "_t": 29.99}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " and `paid_at` <", "error": false, "complete": false, "_t": 30.09}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " '2026-", "error": false, "complete": false, "_t": 30.22}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "04-01'", "error": false, "complete": false, "_t": 30.38}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " then '2026", "error": false, "complete": false, "_t": 30.48}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "-03' end", "error": false, "complete": false, "_t": 30.59}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " as `month`", "error": false, "complete": false, "_t": 30.7}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " from `trd_order", "error": false, "complete": false, "_t": 30.79}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "` where `paid_at`", "error": false, "complete": false, "_t": 30.94}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " is not null and ((", "error": false, "complete": false, "_t": 30.99}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "`paid_at`", "error": false, "complete": false, "_t": 31.12}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " >= '2026", "error": false, "complete": false, "_t": 31.28}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "-04-01", "error": false, "complete": false, "_t": 31.38}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "' and `paid_at`", "error": false, "complete": false, "_t": 31.55}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " < '2026", "error": false, "complete": false, "_t": 31.65}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "-05-01", "error": false, "complete": false, "_t": 31.78}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "') or (`paid", "error": false, "complete": false, "_t": 31.89}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "_at` >= '20", "error": false, "complete": false, "_t": 32.0}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "26-03-", "error": false, "complete": false, "_t": 32.13}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "01' and `paid", "error": false, "complete": false, "_t": 32.28}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "_at` < '20", "error": false, "complete": false, "_t": 32.39}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "26-04-", "error": false, "complete": false, "_t": 32.53}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": "01')) group", "error": false, "complete": false, "_t": 32.61}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "SQL", "text": " by `month`;", "error": false, "complete": false, "_t": 32.66}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlGenerateNode", "textType": "TEXT", "text": "SQL生成完成，准备执行\n", "error": false, "complete": false, "_t": 32.66}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SemanticConsistencyNode", "textType": "TEXT", "text": "开始语义一致性校验\n", "error": false, "complete": false, "_t": 32.68}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SemanticConsistencyNode", "textType": "TEXT", "text": "通过", "error": false, "complete": false, "_t": 33.89}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SemanticConsistencyNode", "textType": "TEXT", "text": "语义一致性校验完成\n", "error": false, "complete": false, "_t": 33.89}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlExecuteNode", "textType": "TEXT", "text": "开始执行SQL...\n", "error": false, "complete": false, "_t": 33.91}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlExecuteNode", "textType": "TEXT", "text": "执行SQL查询：\n", "error": false, "complete": false, "_t": 33.91}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlExecuteNode", "textType": "SQL", "text": "select count(distinct `id`) as `order_count`, case when `paid_at` >= '2026-04-01' and `paid_at` < '2026-05-01' then '2026-04' when `paid_at` >= '2026-03-01' and `paid_at` < '2026-04-01' then '2026-03' end as `month` from `trd_order` where `paid_at` is not null and ((`paid_at` >= '2026-04-01' and `paid_at` < '2026-05-01') or (`paid_at` >= '2026-03-01' and `paid_at` < '2026-04-01')) group by `month`;\n", "error": false, "complete": false, "_t": 33.91}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlExecuteNode", "textType": "TEXT", "text": "执行SQL完成\n", "error": false, "complete": false, "_t": 36.06}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlExecuteNode", "textType": "TEXT", "text": "SQL查询结果：\n", "error": false, "complete": false, "_t": 36.06}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": "SqlExecuteNode", "textType": "RESULT_SET", "text": "{\"resultSet\":{\"column\":[\"order_count\",\"month\"],\"data\":[{\"order_count\":\"1439\",\"month\":\"2026-03\"},{\"order_count\":\"1421\",\"month\":\"2026-04\"}],\"errorMsg\":null,\"note\":null},\"displayStyle\":{\"type\":\"column\",\"title\":\"2026年3月与4月支付订单数对比\",\"x\":\"month\",\"y\":[\"order_count\"]}}", "error": false, "complete": false, "_t": 36.06}
+{"agentId": "5", "threadId": "pr14-S12-1-23b020", "nodeName": null, "textType": "TEXT", "text": null, "error": false, "complete": true, "_t": 36.12}
