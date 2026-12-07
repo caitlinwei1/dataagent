@@ -136,18 +136,37 @@ public class SqlExecuteNode implements NodeAction {
 		// runs. A violation goes back to SQL generation with the rule's hint, at most maxMetricRejects times per step;
 		// after that the SQL runs and the violation is kept for the report's evidence ledger.
 		String metricNote = null;
-		if (nl2sqlProperties.isMetricCheck()) {
+		if (nl2sqlProperties.isMetricCheck() || nl2sqlProperties.isGrainCheck()) {
 			var resolved = semanticLayer.fromState(state.value(Constant.GBI_METRIC_CONTRACTS).orElse(null));
-			var violations = com.alibaba.cloud.ai.dataagent.service.semantic.MetricRuleChecker.check(sqlQuery,
-					StateUtil.getStringValue(state, INPUT_KEY, ""), resolved);
-			if (!violations.isEmpty()) {
-				String feedback = "口径校验未通过：" + String.join("；",
-						violations.stream().map(com.alibaba.cloud.ai.dataagent.service.semantic.MetricRuleChecker.Violation::describe).toList());
+			var violations = !nl2sqlProperties.isMetricCheck()
+					? java.util.List.<com.alibaba.cloud.ai.dataagent.service.semantic.MetricRuleChecker.Violation>of()
+					: com.alibaba.cloud.ai.dataagent.service.semantic.MetricRuleChecker.check(sqlQuery,
+							StateUtil.getStringValue(state, INPUT_KEY, ""), resolved);
+			// grain: join fan-out / top-N over daily rows / time grain. The question's time grain only applies when
+			// the plan has a single SQL step (a step of a multi-step plan may legitimately work at another grain).
+			var grainViolations = !nl2sqlProperties.isGrainCheck()
+					? java.util.List.<com.alibaba.cloud.ai.dataagent.service.semantic.GrainChecker.Violation>of()
+					: semanticLayer.grainChecker(schemaColumns(state))
+						.check(sqlQuery, singleSqlStep(state) ? StateUtil.getStringValue(state, INPUT_KEY, "") : null);
+			if (!violations.isEmpty() || !grainViolations.isEmpty()) {
+				java.util.List<String> parts = new java.util.ArrayList<>();
+				if (!violations.isEmpty()) {
+					parts.add("口径校验未通过：" + String.join("；", violations.stream()
+						.map(com.alibaba.cloud.ai.dataagent.service.semantic.MetricRuleChecker.Violation::describe)
+						.toList()));
+				}
+				if (!grainViolations.isEmpty()) {
+					parts.add("粒度校验未通过：" + String.join("；", grainViolations.stream()
+						.map(com.alibaba.cloud.ai.dataagent.service.semantic.GrainChecker.Violation::describe)
+						.toList()));
+				}
+				String feedback = String.join("。", parts);
 				int rejects = state.value(Constant.GBI_METRIC_REJECTS, 0);
 				log.info("metric_check step={} rejects={} violations={}", currentStep, rejects, feedback);
 				// the model already had the hint once and still misses a condition the contract can add mechanically:
-				// add it (the DSL idea, scoped to "a required filter is missing"), re-check, and run the repaired SQL
-				var fixed = rejects >= 1
+				// add it (the DSL idea, scoped to "a required filter is missing"), re-check, and run the repaired SQL.
+				// Grain errors are never repaired mechanically (the right rewrite depends on what was meant).
+				var fixed = rejects >= 1 && grainViolations.isEmpty()
 						? com.alibaba.cloud.ai.dataagent.service.semantic.MetricRuleChecker.autoFix(sqlQuery, violations)
 						: java.util.Optional.<String>empty();
 				if (fixed.isPresent() && com.alibaba.cloud.ai.dataagent.service.semantic.MetricRuleChecker
@@ -166,7 +185,8 @@ public class SqlExecuteNode implements NodeAction {
 					return metricBlocked(state, sqlQuery, feedback, rejects + 1);
 				}
 				else {
-					metricNote = feedback + "（已重写 " + rejects + " 次仍未满足，按当前 SQL 执行，结果口径待确认）";
+					metricNote = feedback + "（已重写 " + rejects + " 次仍未满足，按当前 SQL 执行，结果口径待确认"
+							+ (grainViolations.isEmpty() ? "" : "：数字可能因粒度问题被放大或不是问题要的粒度") + "）";
 				}
 			}
 		}
@@ -199,6 +219,39 @@ public class SqlExecuteNode implements NodeAction {
 		}
 		return executeSqlQuery(state, currentStep, sqlQuery, executedSql, filteredTables, dbConfig, agentId,
 				guard.tables(), permission, metricNote);
+	}
+
+	/** Table → lower-case column names of the selected schema (resolves unqualified columns). */
+	private static java.util.Map<String, java.util.Set<String>> schemaColumns(OverAllState state) {
+		java.util.Map<String, java.util.Set<String>> columns = new java.util.HashMap<>();
+		com.alibaba.cloud.ai.dataagent.dto.schema.SchemaDTO schema = StateUtil.getObjectValue(state,
+				TABLE_RELATION_OUTPUT, com.alibaba.cloud.ai.dataagent.dto.schema.SchemaDTO.class,
+				(com.alibaba.cloud.ai.dataagent.dto.schema.SchemaDTO) null);
+		if (schema != null && schema.getTable() != null) {
+			for (var t : schema.getTable()) {
+				java.util.Set<String> cs = new java.util.HashSet<>();
+				t.getColumn().forEach(c -> cs.add(c.getName().toLowerCase(java.util.Locale.ROOT)));
+				columns.put(t.getName().toLowerCase(java.util.Locale.ROOT), cs);
+			}
+		}
+		return columns;
+	}
+
+	/** True when the plan has at most one SQL step (or no plan, e.g. the NL2SQL-only path). */
+	private static boolean singleSqlStep(OverAllState state) {
+		try {
+			var plan = PlanProcessUtil.getPlan(state);
+			if (plan == null || plan.getExecutionPlan() == null) {
+				return true;
+			}
+			return plan.getExecutionPlan()
+				.stream()
+				.filter(s -> com.alibaba.cloud.ai.dataagent.constant.Constant.SQL_GENERATE_NODE.equals(s.getToolToUse()))
+				.count() <= 1;
+		}
+		catch (Exception e) {
+			return true;
+		}
 	}
 
 	private Map<String, Object> metricBlocked(OverAllState state, String sqlQuery, String feedback, int rejects) {
@@ -247,17 +300,7 @@ public class SqlExecuteNode implements NodeAction {
 		catch (Exception e) {
 			log.warn("No table whitelist for agent {}: {}", agentId, e.getMessage());
 		}
-		java.util.Map<String, java.util.Set<String>> columns = new java.util.HashMap<>();
-		com.alibaba.cloud.ai.dataagent.dto.schema.SchemaDTO schema = StateUtil.getObjectValue(state,
-				TABLE_RELATION_OUTPUT, com.alibaba.cloud.ai.dataagent.dto.schema.SchemaDTO.class,
-				(com.alibaba.cloud.ai.dataagent.dto.schema.SchemaDTO) null);
-		if (schema != null && schema.getTable() != null) {
-			for (var t : schema.getTable()) {
-				java.util.Set<String> cs = new java.util.HashSet<>();
-				t.getColumn().forEach(c -> cs.add(c.getName().toLowerCase(java.util.Locale.ROOT)));
-				columns.put(t.getName().toLowerCase(java.util.Locale.ROOT), cs);
-			}
-		}
+		java.util.Map<String, java.util.Set<String>> columns = schemaColumns(state);
 		var result = sqlGuard.check(sql, dbConfig.getSchema(), whitelist, columns);
 		log.info("sql_guard agent={} passed={} check={} class={} tables={} msg={}", agentId, result.passed(),
 				result.failedCheck(), result.errorClass(), result.tables(), result.message());

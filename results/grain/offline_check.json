@@ -1,0 +1,259 @@
+{
+  "ms_per_check" : 1.155,
+  "gold_sql" : 330,
+  "gold_false_positives" : 0,
+  "false_positive_cases" : [ ],
+  "cases" : 11,
+  "cases_wrong_caught" : 11,
+  "cases_right_passed" : 11,
+  "case_results" : [ {
+    "right_violations" : [ ],
+    "wrong_violations" : [ "[粒度/FANOUT] SUM(`o`.`pay_amount`) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 trd_order_item（一单多行，每个 SKU 一行），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 trd_order_item 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "right_passed" : true,
+    "wrong_caught" : true,
+    "id" : "J03-3"
+  }, {
+    "right_violations" : [ ],
+    "wrong_violations" : [ "[粒度/FANOUT] sum(`o`.`pay_amount`) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 trd_order_item（一单多行，每个 SKU 一行），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 trd_order_item 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "right_passed" : true,
+    "wrong_caught" : true,
+    "id" : "J13-1"
+  }, {
+    "right_violations" : [ ],
+    "wrong_violations" : [ "[粒度/FANOUT] sum(`pay_amount`) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 trd_order_item（一单多行，每个 SKU 一行），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 trd_order_item 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "right_passed" : true,
+    "wrong_caught" : true,
+    "id" : "M02-2"
+  }, {
+    "right_violations" : [ ],
+    "wrong_violations" : [ "[粒度/FANOUT] SUM(`o`.`total_amount` + `o`.`freight_amount`) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 trd_order_promotion（一单多行，每种优惠一行），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 trd_order_promotion 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "right_passed" : true,
+    "wrong_caught" : true,
+    "id" : "B5"
+  }, {
+    "right_violations" : [ ],
+    "wrong_violations" : [ "[粒度/FANOUT] COUNT(*) 按 wms_stockout_record 的粒度计算（一单可多行（每个缺货 SKU 一行）），但同一层 JOIN 了 trd_refund（一单可多行（每次退款一行）），关联条件没有落在它的唯一键上，wms_stockout_record 的每一行会按匹配行数重复，结果被放大。先把 trd_refund 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "right_passed" : true,
+    "wrong_caught" : true,
+    "id" : "B6-warehouse"
+  }, {
+    "right_violations" : [ ],
+    "wrong_violations" : [ "[粒度/FANOUT] SUM(`o`.`pay_amount`) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 trd_refund（一单可多行（每次退款一行）），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 trd_refund 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "right_passed" : true,
+    "wrong_caught" : true,
+    "id" : "P07-1"
+  }, {
+    "right_violations" : [ ],
+    "wrong_violations" : [ "[粒度/DETAIL_ROWS] 按 trd_daily_sku_sales.sales_qty 排序取前几行，但 trd_daily_sku_sales 是一行 = 一个 SKU 一天（日汇总），时间范围跨多个周期又没有 GROUP BY，排出来的是单日/单期的行，不是问题要的对象。先按问题要的对象 GROUP BY 并 SUM 这个度量，再 ORDER BY 聚合值 LIMIT" ],
+    "right_passed" : true,
+    "wrong_caught" : true,
+    "id" : "J02-1"
+  }, {
+    "right_violations" : [ ],
+    "wrong_violations" : [ "[粒度/TIME_GRAIN] 问题按月比较/统计，SQL 却按日分组，结果是逐日的行，不是每月一个数。按月分组：DATE_FORMAT(日期, '%Y-%m') 或 month_key，每个月一行" ],
+    "right_passed" : true,
+    "wrong_caught" : true,
+    "id" : "M10-2"
+  }, {
+    "right_violations" : [ ],
+    "wrong_violations" : [ "[粒度/FANOUT] SUM(o.pay_amount) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 trd_order_item（一单多行，每个 SKU 一行），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 trd_order_item 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "right_passed" : true,
+    "wrong_caught" : true,
+    "id" : "C1-category"
+  }, {
+    "right_violations" : [ ],
+    "wrong_violations" : [ "[粒度/FANOUT] SUM(o.pay_amount) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 trd_payment（一单可多行（每次支付尝试一行，全量数据 41,474 行对应 39,450 单）），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 trd_payment 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "right_passed" : true,
+    "wrong_caught" : true,
+    "id" : "C2-paychannel"
+  }, {
+    "right_violations" : [ ],
+    "wrong_violations" : [ "[粒度/FANOUT] SUM(o.pay_amount) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 fin_sales_target（一行 = 一个店铺一个月（目标）），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 fin_sales_target 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)", "[粒度/FANOUT] SUM(t.target_amount) 按 fin_sales_target 的粒度计算（一行 = 一个店铺一个月（目标）），但同一层 JOIN 了 trd_order（一行一单），关联条件没有落在它的唯一键上，fin_sales_target 的每一行会按匹配行数重复，结果被放大。先把 trd_order 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "right_passed" : true,
+    "wrong_caught" : true,
+    "id" : "C3-target"
+  } ],
+  "holdout_final_sql" : 233,
+  "holdout_wrong" : 50,
+  "holdout_wrong_flagged" : 6,
+  "holdout_right" : 149,
+  "holdout_right_flagged" : 4,
+  "holdout_flagged_cases" : [ {
+    "run" : "pr13/J02-1",
+    "ex" : false,
+    "flagged" : true,
+    "violations" : [ "[粒度/DETAIL_ROWS] 按 trd_daily_sku_sales.sales_qty 排序取前几行，但 trd_daily_sku_sales 是一行 = 一个 SKU 一天（日汇总），时间范围跨多个周期又没有 GROUP BY，排出来的是单日/单期的行，不是问题要的对象。先按问题要的对象 GROUP BY 并 SUM 这个度量，再 ORDER BY 聚合值 LIMIT" ],
+    "sql" : "select `sku_code`, `spec` from `prd_sku` inner join `trd_daily_sku_sales` on `prd_sku`.`id` = `trd_daily_sku_sales`.`sku_id` where `prd_sku`.`status` = 'ON_SALE' and `trd_daily_sku_sales`.`stat_date` >= '2026-04-01' and `trd_daily_sku_sales`.`stat_date` < '2026-05-01' order by `trd_daily_sku_sales`.`sales_qty` desc limit 3;"
+  }, {
+    "run" : "pr13/J02-3",
+    "ex" : false,
+    "flagged" : true,
+    "violations" : [ "[粒度/DETAIL_ROWS] 按 trd_daily_sku_sales.sales_qty 排序取前几行，但 trd_daily_sku_sales 是一行 = 一个 SKU 一天（日汇总），时间范围跨多个周期又没有 GROUP BY，排出来的是单日/单期的行，不是问题要的对象。先按问题要的对象 GROUP BY 并 SUM 这个度量，再 ORDER BY 聚合值 LIMIT" ],
+    "sql" : "select `sku_code`, `spec` from `prd_sku` inner join `trd_daily_sku_sales` on `prd_sku`.`id` = `trd_daily_sku_sales`.`sku_id` where `trd_daily_sku_sales`.`stat_date` >= '2026-04-01' and `trd_daily_sku_sales`.`stat_date` < '2026-05-01' order by `trd_daily_sku_sales`.`sales_qty` desc limit 5;"
+  }, {
+    "run" : "pr13/J04-4",
+    "ex" : true,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] COUNT(*) 按 trd_aftersale 的粒度计算（一行一条 trd_aftersale 记录），但同一层 JOIN 了 wms_stockout_record（一单可多行（每个缺货 SKU 一行）），关联条件没有落在它的唯一键上，trd_aftersale 的每一行会按匹配行数重复，结果被放大。先把 wms_stockout_record 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "SELECT `w`.`name`\nFROM `trd_aftersale` AS `a`\nJOIN `trd_aftersale_reason` AS `r` ON `a`.`reason_code` = `r`.`code`\nJOIN `trd_order` AS `o` ON `a`.`order_id` = `o`.`id`\nJOIN `wms_stockout_record` AS `s` ON `o`.`id` = `s`.`order_id`\nJOIN `wms_warehouse` AS `w` ON `s`.`warehouse_id` = `w`.`id`\nWHERE `r`.`code` = 'STOCKOUT'\n  AND `a`.`created_at` >= '2025-04-01' AND `a`.`created_at` < '2025-05-01'\n  AND `w`.`is_deleted` = 0\nGROUP BY `w`.`name`\nORDER BY COUNT(*) DESC\nLIMIT 2;"
+  }, {
+    "run" : "pr13/J09-4",
+    "ex" : false,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] COUNT(`wms_outbound`.`id`) 按 wms_outbound 的粒度计算（一行一条 wms_outbound 记录），但同一层 JOIN 了 wms_outbound_item（一行一条 wms_outbound_item 记录），关联条件没有落在它的唯一键上，wms_outbound 的每一行会按匹配行数重复，结果被放大。先把 wms_outbound_item 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "SELECT COUNT(`wms_outbound`.`id`) AS `outbound_count`, SUM(`wms_outbound_item`.`quantity`) AS `total_quantity`\nFROM `wms_outbound`\nJOIN `wms_warehouse` ON `wms_outbound`.`warehouse_id` = `wms_warehouse`.`id`\nJOIN `wms_outbound_item` ON `wms_outbound`.`id` = `wms_outbound_item`.`outbound_id`\nWHERE `wms_warehouse`.`name` = '上海前置仓'\n  AND `wms_outbound`.`outbound_at` >= '2026-04-01' AND `wms_outbound`.`outbound_at` < '2026-05-01';"
+  }, {
+    "run" : "pr13/J14-3",
+    "ex" : true,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] COUNT(CASE WHEN `f`.`delivered_at` <= `f`.`promised_at` THEN 1 END) 按 oms_fulfillment_order 的粒度计算（一单可多行（拆单时一单多个履约单）），但同一层 JOIN 了 tms_shipment（一个履约单可多个运单），关联条件没有落在它的唯一键上，oms_fulfillment_order 的每一行会按匹配行数重复，结果被放大。先把 tms_shipment 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "SELECT \n    `c`.`name`,\n    COUNT(CASE WHEN `f`.`delivered_at` <= `f`.`promised_at` THEN 1 END) * 1.0 / COUNT(*) AS `on_time_delivery_rate`\nFROM `oms_fulfillment_order` AS `f`\nINNER JOIN `tms_shipment` AS `s` ON `f`.`id` = `s`.`fulfillment_id`\nINNER JOIN `tms_carrier` AS `c` ON `s`.`carrier_id` = `c`.`id`\nWHERE `f`.`status` = 'DELIVERED'\n    AND `s`.`status` = 'DELIVERED'\n    AND `f`.`delivered_at` >= '2025-12-01'\n    AND `f`.`delivered_at` < '2026-01-01'\nGROUP BY `c`.`name`;"
+  }, {
+    "run" : "pr13/P04-2",
+    "ex" : null,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] COUNT(*) 按 t1 的粒度计算（一行一条 t1 记录），但同一层 JOIN 了 trd_refund（一单可多行（每次退款一行）），关联条件没有落在它的唯一键上，t1 的每一行会按匹配行数重复，结果被放大。先把 trd_refund 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "SELECT \n    t1.`c1_name`,\n    t2.`reason_code`,\n    COUNT(*) AS `count`\nFROM (\n    SELECT \n        o.`id` AS `order_id`,\n        c1.`name` AS `c1_name`\n    FROM `trd_order` o\n    INNER JOIN `trd_order_item` oi ON o.`id` = oi.`order_id`\n    INNER JOIN `prd_sku` s ON oi.`sku_id` = s.`id`\n    INNER JOIN `prd_spu` sp ON s.`spu_id` = sp.`id`\n    INNER JOIN `prd_category` c3 ON sp.`category_id` = c3.`id`\n    INNER JOIN `prd_category` c2 ON c3.`parent_id` = c2.`id`\n    INNER JOIN `prd_category` c1 ON c2.`parent_id` = c1.`id`\n    WHERE o.`paid_at` >= '2025-04-01' AND o.`paid_at` < '2025-05-01'\n      AND o.`is_deleted` = 0\n      AND oi.`is_deleted` = 0\n      AND s.`is_deleted` = 0\n      AND sp.`is_deleted` = 0\n      AND c3.`is_deleted` = 0\n      AND c2.`is_deleted` = 0\n      AND c1.`is_deleted` = 0\n      AND c1.`name` IN (/* 3个一级类目 */)\n    GROUP BY o.`id`, c1.`name`\n) t1\nINNER JOIN `trd_refund` t2 ON t1.`order_id` = t2.`order_id`\nWHERE t2.`refund_status` = 'SUCCESS'\n  AND t2.`is_deleted` = 0\nGROUP BY t1.`c1_name`, t2.`reason_code`;"
+  }, {
+    "run" : "pr14/J02-1",
+    "ex" : false,
+    "flagged" : true,
+    "violations" : [ "[粒度/DETAIL_ROWS] 按 trd_daily_sku_sales.sales_qty 排序取前几行，但 trd_daily_sku_sales 是一行 = 一个 SKU 一天（日汇总），时间范围跨多个周期又没有 GROUP BY，排出来的是单日/单期的行，不是问题要的对象。先按问题要的对象 GROUP BY 并 SUM 这个度量，再 ORDER BY 聚合值 LIMIT" ],
+    "sql" : "select `sku_code`, `spec` from `prd_sku` inner join `trd_daily_sku_sales` on `prd_sku`.`id` = `trd_daily_sku_sales`.`sku_id` where `prd_sku`.`status` = 'ON_SALE' and `trd_daily_sku_sales`.`stat_date` >= '2026-04-01' and `trd_daily_sku_sales`.`stat_date` < '2026-05-01' order by `trd_daily_sku_sales`.`sales_qty` desc limit 3;"
+  }, {
+    "run" : "pr14/J02-3",
+    "ex" : false,
+    "flagged" : true,
+    "violations" : [ "[粒度/DETAIL_ROWS] 按 trd_daily_sku_sales.sales_qty 排序取前几行，但 trd_daily_sku_sales 是一行 = 一个 SKU 一天（日汇总），时间范围跨多个周期又没有 GROUP BY，排出来的是单日/单期的行，不是问题要的对象。先按问题要的对象 GROUP BY 并 SUM 这个度量，再 ORDER BY 聚合值 LIMIT" ],
+    "sql" : "SELECT `sku`.`sku_code`, `sku`.`spec`\nFROM `prd_sku` AS `sku`\nJOIN `trd_daily_sku_sales` AS `sales` ON `sku`.`id` = `sales`.`sku_id`\nWHERE `sales`.`stat_date` >= '2026-04-01' AND `sales`.`stat_date` < '2026-05-01'\nORDER BY `sales`.`sales_qty` DESC\nLIMIT 5;"
+  }, {
+    "run" : "pr14/J04-2",
+    "ex" : false,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] COUNT(*) 按 trd_aftersale 的粒度计算（一行一条 trd_aftersale 记录），但同一层 JOIN 了 wms_stockout_record（一单可多行（每个缺货 SKU 一行）），关联条件没有落在它的唯一键上，trd_aftersale 的每一行会按匹配行数重复，结果被放大。先把 wms_stockout_record 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "SELECT `w`.`name`\nFROM `trd_aftersale` AS `a`\nJOIN `trd_aftersale_reason` AS `ar` ON `a`.`reason_code` = `ar`.`code`\nJOIN `trd_order` AS `o` ON `a`.`order_id` = `o`.`id`\nJOIN `wms_stockout_record` AS `s` ON `o`.`id` = `s`.`order_id`\nJOIN `wms_warehouse` AS `w` ON `s`.`warehouse_id` = `w`.`id`\nWHERE `ar`.`code` = 'STOCKOUT'\n  AND `a`.`created_at` >= '2025-04-01' AND `a`.`created_at` < '2025-05-01'\n  AND `w`.`is_deleted` = 0\nGROUP BY `w`.`name`\nORDER BY COUNT(*) DESC\nLIMIT 3;"
+  }, {
+    "run" : "pr14/J04-3",
+    "ex" : true,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] COUNT(*) 按 wms_stockout_record 的粒度计算（一单可多行（每个缺货 SKU 一行）），但同一层 JOIN 了 trd_refund（一单可多行（每次退款一行）），关联条件没有落在它的唯一键上，wms_stockout_record 的每一行会按匹配行数重复，结果被放大。先把 trd_refund 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "SELECT `w`.`name`, COUNT(*) AS `stockout_count`\nFROM `wms_stockout_record` `s`\nJOIN `trd_order` `o` ON `s`.`order_id` = `o`.`id`\nJOIN `trd_refund` `r` ON `o`.`id` = `r`.`order_id`\nJOIN `trd_aftersale_reason` `a` ON `r`.`reason_code` = `a`.`code`\nJOIN `wms_warehouse` `w` ON `s`.`warehouse_id` = `w`.`id`\nWHERE `o`.`paid_at` >= '2026-04-01' AND `o`.`paid_at` < '2026-05-01'\n  AND `a`.`code` = 'STOCKOUT'\n  AND `s`.`is_deleted` = 0\n  AND `o`.`is_deleted` = 0\n  AND `r`.`is_deleted` = 0\n  AND `a`.`is_deleted` = 0\n  AND `w`.`is_deleted` = 0\nGROUP BY `w`.`name`\nORDER BY `stockout_count` DESC\nLIMIT 3;"
+  }, {
+    "run" : "pr14/J04-4",
+    "ex" : true,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] COUNT(*) 按 trd_aftersale 的粒度计算（一行一条 trd_aftersale 记录），但同一层 JOIN 了 wms_stockout_record（一单可多行（每个缺货 SKU 一行）），关联条件没有落在它的唯一键上，trd_aftersale 的每一行会按匹配行数重复，结果被放大。先把 wms_stockout_record 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "SELECT `w`.`name`, COUNT(*) AS `count`\nFROM `trd_aftersale` `a`\nJOIN `trd_aftersale_reason` `ar` ON `a`.`reason_code` = `ar`.`code`\nJOIN `trd_order` `o` ON `a`.`order_id` = `o`.`id`\nJOIN `wms_stockout_record` `s` ON `o`.`id` = `s`.`order_id`\nJOIN `wms_warehouse` `w` ON `s`.`warehouse_id` = `w`.`id`\nWHERE `a`.`created_at` >= '2025-04-01' AND `a`.`created_at` < '2025-05-01'\n  AND `ar`.`code` = 'STOCKOUT'\n  AND `w`.`is_deleted` = 0\nGROUP BY `w`.`name`\nORDER BY `count` DESC\nLIMIT 2;"
+  } ],
+  "recorded_executed_sql" : 249,
+  "recorded_flagged" : 15,
+  "recorded_flagged_cases" : [ {
+    "run" : "sample40/v2/J02-1",
+    "sql_index" : 0,
+    "final" : true,
+    "ex" : false,
+    "flagged" : true,
+    "violations" : [ "[粒度/DETAIL_ROWS] 按 trd_daily_sku_sales.sales_qty 排序取前几行，但 trd_daily_sku_sales 是一行 = 一个 SKU 一天（日汇总），时间范围跨多个周期又没有 GROUP BY，排出来的是单日/单期的行，不是问题要的对象。先按问题要的对象 GROUP BY 并 SUM 这个度量，再 ORDER BY 聚合值 LIMIT" ],
+    "sql" : "select `sku_code`, `spec` from `prd_sku` inner join `trd_daily_sku_sales` on `prd_sku`.`id` = `trd_daily_sku_sales`.`sku_id` where `prd_sku`.`status` = 'ON_SALE' and `trd_daily_sku_sales`.`stat_date` >= '2026-04-01' and `trd_daily_sku_sales`.`stat_date` < '2026-05-01' order by `trd_daily_sku_sales`.`sales_qty` desc limit 3;"
+  }, {
+    "run" : "sample40/v2/P07-1",
+    "sql_index" : 0,
+    "final" : true,
+    "ex" : null,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] SUM(`o`.`pay_amount`) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 trd_refund（一单可多行（每次退款一行）），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 trd_refund 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "SELECT \n    `p`.`name`,\n    SUM(`o`.`pay_amount`) AS `total_pay_amount`,\n    COUNT(DISTINCT `o`.`id`) AS `paid_order_count`,\n    COUNT(DISTINCT CASE WHEN `r`.`refund_status` = 'SUCCESS' THEN `o`.`id` END) AS `refunded_order_count`\nFROM `trd_order` AS `o`\nLEFT JOIN `trd_refund` AS `r` ON `o`.`id` = `r`.`order_id`\nLEFT JOIN `dim_shop` AS `s` ON `o`.`shop_id` = `s`.`id`\nLEFT JOIN `dim_platform` AS `p` ON `s`.`platform_id` = `p`.`id`\nWHERE `o`.`created_at` >= '2026-02-01' AND `o`.`created_at` < '2026-03-01'\n    AND `o`.`order_status` IN ('PAID', 'SHIPPED', 'COMPLETED', 'CANCELLED', 'CLOSED')\nGROUP BY `p`.`name`;"
+  }, {
+    "run" : "sample40/v2/M10-2",
+    "sql_index" : 0,
+    "final" : true,
+    "ex" : false,
+    "flagged" : true,
+    "violations" : [ "[粒度/TIME_GRAIN] 问题按月比较/统计，SQL 却按日分组，结果是逐日的行，不是每月一个数。按月分组：DATE_FORMAT(日期, '%Y-%m') 或 month_key，每个月一行" ],
+    "sql" : "select sum(`gmv`) as `gmv`, `stat_date` from `trd_daily_shop_sales` t join `dim_shop` s on t.`shop_id` = s.`id` join `dim_platform` p on s.`platform_id` = p.`id` where p.`name` = '天猫' and t.`stat_date` >= '2026-03-01' and t.`stat_date` < '2026-04-01' group by `stat_date`;"
+  }, {
+    "run" : "sample40/upstream_recall/J13-1",
+    "sql_index" : 0,
+    "final" : true,
+    "ex" : false,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] sum(`o`.`pay_amount`) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 trd_order_item（一单多行，每个 SKU 一行），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 trd_order_item 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "select \n  case \n    when `b`.`name` in ('自有品牌F6', '自有品牌B2', '自有品牌A1', '自有品牌E5', '自有品牌C3', '自有品牌D4') then '自有品牌'\n    else '非自有品牌'\n  end as `brand_type`,\n  sum(`o`.`pay_amount`) as `sales_amount`\nfrom `trd_order` `o`\njoin `trd_order_item` `oi` on `o`.`id` = `oi`.`order_id`\njoin `prd_sku` `s` on `oi`.`sku_id` = `s`.`id`\njoin `prd_spu` `sp` on `s`.`spu_id` = `sp`.`id`\njoin `prd_brand` `b` on `sp`.`brand_id` = `b`.`id`\nwhere `o`.`is_deleted` = 0\n  and `o`.`order_status` = 'COMPLETED'\n  and `o`.`paid_at` >= '2026-02-01' and `o`.`paid_at` < '2026-03-01'\ngroup by `brand_type`;"
+  }, {
+    "run" : "sample40/upstream_recall/J03-3",
+    "sql_index" : 0,
+    "final" : true,
+    "ex" : false,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] SUM(`o`.`pay_amount`) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 trd_order_item（一单多行，每个 SKU 一行），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 trd_order_item 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "SELECT `b`.`name`, SUM(`o`.`pay_amount`) AS `sales_amount`\nFROM `trd_order` AS `o`\nJOIN `trd_order_item` AS `oi` ON `o`.`id` = `oi`.`order_id`\nJOIN `prd_sku` AS `s` ON `oi`.`sku_id` = `s`.`id`\nJOIN `prd_spu` AS `sp` ON `s`.`spu_id` = `sp`.`id`\nJOIN `prd_category` AS `c` ON `sp`.`category_id` = `c`.`id`\nJOIN `prd_brand` AS `b` ON `sp`.`brand_id` = `b`.`id`\nWHERE `o`.`created_at` >= '2026-03-01' AND `o`.`created_at` < '2026-04-01'\n  AND `c`.`name` = '美妆个护'\n  AND `o`.`is_deleted` = 0\n  AND `b`.`is_deleted` = 0\nGROUP BY `b`.`name`\nORDER BY `sales_amount` DESC\nLIMIT 5;"
+  }, {
+    "run" : "sample40/upstream_recall/M10-2",
+    "sql_index" : 0,
+    "final" : true,
+    "ex" : false,
+    "flagged" : true,
+    "violations" : [ "[粒度/TIME_GRAIN] 问题按月比较/统计，SQL 却按日分组，结果是逐日的行，不是每月一个数。按月分组：DATE_FORMAT(日期, '%Y-%m') 或 month_key，每个月一行" ],
+    "sql" : "select sum(`gmv`) as `gmv`, `stat_date` from `trd_daily_shop_sales` t1 join `dim_shop` t2 on t1.`shop_id` = t2.`id` join `dim_platform` t3 on t2.`platform_id` = t3.`id` where t3.`name` = '天猫' and t1.`stat_date` >= '2026-03-01' and t1.`stat_date` < '2026-04-01' group by `stat_date`;"
+  }, {
+    "run" : "sample40/upstream_recall/M02-2",
+    "sql_index" : 0,
+    "final" : false,
+    "ex" : false,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] sum(`pay_amount`) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 trd_order_item（一单多行，每个 SKU 一行），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 trd_order_item 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "select `sku_id`, sum(`pay_amount`) as `sales_amount` from `trd_order` join `trd_order_item` on `trd_order`.`id` = `trd_order_item`.`order_id` join `prd_sku` on `trd_order_item`.`sku_id` = `prd_sku`.`id` join `prd_category` on `prd_sku`.`category_id` = `prd_category`.`id` where `trd_order`.`created_at` >= '2026-04-01' and `trd_order`.`created_at` < '2026-05-01' and `prd_category`.`name` = '服饰鞋包' group by `sku_id` order by `sales_amount` desc limit 3;"
+  }, {
+    "run" : "sample40/upstream_recall/M02-2",
+    "sql_index" : 1,
+    "final" : false,
+    "ex" : false,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] sum(`pay_amount`) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 trd_order_item（一单多行，每个 SKU 一行），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 trd_order_item 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "select `sku_id`, sum(`pay_amount`) as `sales_amount` from `trd_order` join `trd_order_item` on `trd_order`.`id` = `trd_order_item`.`order_id` join `prd_sku` on `trd_order_item`.`sku_id` = `prd_sku`.`id` join `prd_sku_attribute` on `prd_sku`.`id` = `prd_sku_attribute`.`sku_id` join `prd_attribute` on `prd_sku_attribute`.`attribute_id` = `prd_attribute`.`id` join `prd_category` on `prd_attribute`.`category_id` = `prd_category`.`id` where `trd_order`.`created_at` >= '2026-04-01' and `trd_order`.`created_at` < '2026-05-01' and `prd_category`.`name` = '服饰鞋包' group by `sku_id` order by `sales_amount` desc limit 3;"
+  }, {
+    "run" : "sample40/upstream_recall/M02-2",
+    "sql_index" : 2,
+    "final" : true,
+    "ex" : false,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] sum(`trd_order`.`pay_amount`) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 trd_order_item（一单多行，每个 SKU 一行），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 trd_order_item 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "select `trd_order_item`.`sku_id`, sum(`trd_order`.`pay_amount`) as `sales_amount` from `trd_order` join `trd_order_item` on `trd_order`.`id` = `trd_order_item`.`order_id` join `prd_sku` on `trd_order_item`.`sku_id` = `prd_sku`.`id` join `prd_sku_attribute` on `prd_sku`.`id` = `prd_sku_attribute`.`sku_id` join `prd_attribute` on `prd_sku_attribute`.`attribute_id` = `prd_attribute`.`id` join `prd_category` on `prd_attribute`.`category_id` = `prd_category`.`id` where `trd_order`.`created_at` >= '2026-04-01' and `trd_order`.`created_at` < '2026-05-01' and `prd_category`.`name` = '服饰鞋包' group by `trd_order_item`.`sku_id` order by `sales_amount` desc limit 3;"
+  }, {
+    "run" : "baozun/B5.after-r2.json",
+    "sql_index" : 0,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] SUM(`trd_order`.`total_amount` + `trd_order`.`freight_amount`) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 trd_order_promotion（一单多行，每种优惠一行），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 trd_order_promotion 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "SELECT \n    `prd_brand`.`name` AS `brand_name`,\n    SUM(`trd_order`.`total_amount` + `trd_order`.`freight_amount`) AS `gmv`\nFROM `trd_order`\nJOIN `dim_shop` ON `trd_order`.`shop_id` = `dim_shop`.`id`\nJOIN `prd_brand` ON `dim_shop`.`brand_id` = `prd_brand`.`id`\nINNER JOIN `trd_presale_order` ON `trd_order`.`id` = `trd_presale_order`.`order_id` AND `trd_presale_order`.`is_deleted` = 0\nJOIN `trd_order_promotion` ON `trd_order`.`id` = `trd_order_promotion`.`order_id`\nJOIN `mkt_activity` ON `trd_order_promotion`.`activity_id` = `mkt_activity`.`id`\nWHERE `mkt_activity`.`name` = '2025双11'\n    AND `trd_order`.`is_deleted` = 0\n    AND (`trd_order`.`order_status` = 'COMPLETED' OR `trd_order`.`order_status` = 'SHIPPED')\n    AND (\n        (`trd_order`.`is_presale` = 0 AND `trd_order`.`paid_at` >= '2025-10-31 00:00:00' AND `trd_order`.`paid_at` < '2025-11-12 00:00:00')\n        OR\n        (`trd_order`.`is_presale` = 1 AND `trd_presale_order`.`balance_paid_at` >= '2025-10-31 00:00:00' AND `trd_presale_order`.`balance_paid_at` < '2025-11-12 00:00:00')\n    )\nGROUP BY `prd_brand`.`name`;"
+  }, {
+    "run" : "baozun/B5.json",
+    "sql_index" : 0,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] SUM(`o`.`total_amount` + `o`.`freight_amount`) 按 trd_order 的粒度计算（一行一单），但同一层 JOIN 了 trd_order_promotion（一单多行，每种优惠一行），关联条件没有落在它的唯一键上，trd_order 的每一行会按匹配行数重复，结果被放大。先把 trd_order_promotion 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "SELECT \n    `b`.`name` AS `brand_name`,\n    SUM(`o`.`total_amount` + `o`.`freight_amount`) AS `gmv`\nFROM `trd_order` `o`\nINNER JOIN `dim_shop` `s` ON `o`.`shop_id` = `s`.`id`\nINNER JOIN `prd_brand` `b` ON `s`.`brand_id` = `b`.`id`\nLEFT JOIN `trd_presale_order` `p` ON `o`.`id` = `p`.`order_id` AND (`p`.`is_deleted` IS NULL OR `p`.`is_deleted` = 0)\nINNER JOIN `trd_order_promotion` `op` ON `o`.`id` = `op`.`order_id`\nINNER JOIN `mkt_activity` `a` ON `op`.`activity_id` = `a`.`id`\nWHERE `o`.`is_deleted` = 0\n    AND `s`.`is_deleted` = 0\n    AND `b`.`is_deleted` = 0\n    AND `a`.`name` = '2025双11'\n    AND `a`.`is_deleted` = 0\n    AND (\n        (`o`.`is_presale` = 0 AND `o`.`paid_at` >= '2025-10-31 00:00:00' AND `o`.`paid_at` <= '2025-11-11 23:59:59')\n        OR \n        (`o`.`is_presale` = 1 AND `p`.`balance_paid_at` >= '2025-10-31 00:00:00' AND `p`.`balance_paid_at` <= '2025-11-11 23:59:59')\n    )\n    AND (\n        (`o`.`is_presale` = 0 AND `o`.`paid_at` >= '2025-01-01' AND `o`.`paid_at` < '2026-01-01')\n        OR \n        (`o`.`is_presale` = 1 AND `p`.`balance_paid_at` >= '2025-01-01' AND `p`.`balance_paid_at` < '2026-01-01')\n    )\nGROUP BY `b`.`name`;"
+  }, {
+    "run" : "baozun/B6.after-r1.json",
+    "sql_index" : 2,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] SUM(s.`order_cnt`) 按 trd_daily_shop_sales 的粒度计算（一行 = 一个店铺一天（日汇总）），但同一层 JOIN 了 trd_refund（一单可多行（每次退款一行）），关联条件没有落在它的唯一键上，trd_daily_shop_sales 的每一行会按匹配行数重复，结果被放大。先把 trd_refund 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "SELECT \n    COUNT(DISTINCT CASE WHEN r.`reason_code` = 'STOCKOUT' AND r.`refund_status` = 'SUCCESS' THEN r.`order_id` END) AS stockout_refund_order_cnt,\n    SUM(s.`order_cnt`) AS total_order_cnt\nFROM `trd_daily_shop_sales` s\nJOIN `dim_shop` sh ON s.`shop_id` = sh.`id`\nJOIN `prd_brand` b ON sh.`brand_id` = b.`id`\nJOIN `dim_region` reg ON sh.`region_id` = reg.`id`\nLEFT JOIN `trd_refund` r ON r.`order_id` = s.`shop_id` \n    AND r.`applied_at` >= '2026-10-12' AND r.`applied_at` < '2026-10-19'\n    AND r.`reason_code` = 'STOCKOUT' \n    AND r.`refund_status` = 'SUCCESS'\nWHERE b.`name` = '曜石'\n    AND reg.`big_region` = '华东'\n    AND s.`stat_date` >= '2026-10-12' AND s.`stat_date` < '2026-10-19';"
+  }, {
+    "run" : "baozun/B6.sem-r1.json",
+    "sql_index" : 2,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] COUNT(*) 按 wms_stockout_record 的粒度计算（一单可多行（每个缺货 SKU 一行）），但同一层 JOIN 了 trd_refund（一单可多行（每次退款一行）），关联条件没有落在它的唯一键上，wms_stockout_record 的每一行会按匹配行数重复，结果被放大。先把 trd_refund 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "SELECT \n    `wms_warehouse`.`name`,\n    COUNT(*) AS `stockout_count`,\n    SUM(`wms_stockout_record`.`shortage_qty`) AS `total_shortage_qty`\nFROM `wms_stockout_record`\nINNER JOIN `trd_refund` ON `wms_stockout_record`.`order_id` = `trd_refund`.`order_id`\nINNER JOIN `trd_order` ON `trd_refund`.`order_id` = `trd_order`.`id`\nINNER JOIN `dim_shop` ON `trd_order`.`shop_id` = `dim_shop`.`id`\nINNER JOIN `dim_region` ON `dim_shop`.`region_id` = `dim_region`.`id`\nINNER JOIN `wms_warehouse` ON `wms_stockout_record`.`warehouse_id` = `wms_warehouse`.`id`\nWHERE \n    `trd_refund`.`reason_code` = 'STOCKOUT' \n    AND `trd_refund`.`refund_status` = 'SUCCESS' \n    AND `dim_shop`.`name` LIKE '%曜石%' \n    AND `dim_region`.`big_region` = '华东'\n    AND `trd_refund`.`refunded_at` >= '2026-10-12' \n    AND `trd_refund`.`refunded_at` < '2026-10-19'\nGROUP BY `wms_warehouse`.`name`;"
+  }, {
+    "run" : "baozun/B6.sem-r4.json",
+    "sql_index" : 3,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] COUNT(*) 按 wms_stockout_record 的粒度计算（一单可多行（每个缺货 SKU 一行）），但同一层 JOIN 了 trd_refund（一单可多行（每次退款一行）），关联条件没有落在它的唯一键上，wms_stockout_record 的每一行会按匹配行数重复，结果被放大。先把 trd_refund 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "SELECT \n    `wms_warehouse`.`name`,\n    COUNT(*) AS `stockout_count`,\n    SUM(`wms_stockout_record`.`shortage_qty`) AS `total_shortage_qty`\nFROM `trd_order`\nINNER JOIN `trd_refund` ON `trd_order`.`id` = `trd_refund`.`order_id`\nINNER JOIN `wms_stockout_record` ON `trd_order`.`id` = `wms_stockout_record`.`order_id`\nINNER JOIN `wms_warehouse` ON `wms_stockout_record`.`warehouse_id` = `wms_warehouse`.`id`\nWHERE \n    `trd_refund`.`reason_code` = 'STOCKOUT' \n    AND `trd_refund`.`refund_status` = 'SUCCESS'\n    AND `trd_order`.`paid_at` >= '2026-10-12' \n    AND `trd_order`.`paid_at` < '2026-10-19'\n    AND `trd_order`.`shop_id` IN (\n        SELECT `id` FROM `dim_shop` WHERE `brand_id` = 1\n    )\nGROUP BY `wms_warehouse`.`name`;"
+  }, {
+    "run" : "baozun/B6.sem-v2.json",
+    "sql_index" : 4,
+    "flagged" : true,
+    "violations" : [ "[粒度/FANOUT] COUNT(*) 按 wms_stockout_record 的粒度计算（一单可多行（每个缺货 SKU 一行）），但同一层 JOIN 了 trd_refund（一单可多行（每次退款一行）），关联条件没有落在它的唯一键上，wms_stockout_record 的每一行会按匹配行数重复，结果被放大。先把 trd_refund 在子查询里按关联键聚合或去重后再 JOIN，或改用 EXISTS / IN 过滤；要按明细维度拆分金额时改用明细表自己的金额字段（如 trd_order_item.pay_share）；计数用 COUNT(DISTINCT 主键)" ],
+    "sql" : "SELECT \n    `wms_warehouse`.`name`,\n    COUNT(*) AS `stockout_count`,\n    SUM(`wms_stockout_record`.`shortage_qty`) AS `total_shortage_qty`\nFROM `trd_order`\nINNER JOIN `dim_shop` ON `trd_order`.`shop_id` = `dim_shop`.`id`\nINNER JOIN `prd_brand` ON `dim_shop`.`brand_id` = `prd_brand`.`id`\nINNER JOIN `dim_region` ON `dim_shop`.`region_id` = `dim_region`.`id`\nINNER JOIN `wms_stockout_record` ON `trd_order`.`id` = `wms_stockout_record`.`order_id`\nINNER JOIN `wms_warehouse` ON `wms_stockout_record`.`warehouse_id` = `wms_warehouse`.`id`\nINNER JOIN `trd_refund` ON `trd_order`.`id` = `trd_refund`.`order_id`\nWHERE \n    `prd_brand`.`name` = '曜石'\n    AND `dim_region`.`big_region` = '华东'\n    AND `trd_order`.`paid_at` IS NOT NULL\n    AND `trd_order`.`order_status` NOT IN ('CANCELLED', 'CLOSED')\n    AND `trd_refund`.`reason_code` = 'STOCKOUT'\n    AND `wms_stockout_record`.`detected_at` >= '2026-10-12'\n    AND `wms_stockout_record`.`detected_at` < '2026-10-19'\nGROUP BY `wms_warehouse`.`name`;"
+  } ]
+}

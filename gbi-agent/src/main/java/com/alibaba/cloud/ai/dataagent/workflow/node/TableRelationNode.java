@@ -185,6 +185,17 @@ public class TableRelationNode implements NodeAction {
 					com.alibaba.cloud.ai.dataagent.constant.Constant.INPUT_KEY, ""))) {
 				requested.addAll(nl2sqlProperties.getAttributionTables());
 			}
+			// 选错表: the source tables of the contracted metrics in the question (resolved for this user before
+			// recall) are pinned, so "销售额" can always be computed from trd_order even when the vector recall or the
+			// model's fine selection kept only the daily summary table (B6)
+			if (nl2sqlProperties.isMetricTablePinning()) {
+				for (String t : com.alibaba.cloud.ai.dataagent.service.semantic.SemanticLayer.pinnedTables(
+						state.value(com.alibaba.cloud.ai.dataagent.constant.Constant.GBI_METRIC_CONTRACTS).orElse(null))) {
+					if (!requested.contains(t)) {
+						requested.add(t);
+					}
+				}
+			}
 			var out = schemaExpansionService.completeJoinPaths(agentId, selected, requested, permission);
 			if (out.isPresent()) {
 				added.addAll(out.get().added());

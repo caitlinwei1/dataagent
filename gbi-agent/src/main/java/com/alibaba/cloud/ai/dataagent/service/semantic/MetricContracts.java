@@ -26,11 +26,13 @@ public final class MetricContracts {
 			String fixTable, String fixWhere) {
 	}
 
-	public record Variant(String name, String brand, String role, String definition, List<Rule> rules) {
+	/** {@code tables}: the source tables of this definition, pinned into the selected schema. */
+	public record Variant(String name, String brand, String role, String definition, List<Rule> rules,
+			List<String> tables) {
 	}
 
 	public record Metric(String name, List<String> triggers, Pattern questionPattern, String definition,
-			String scope, List<Rule> rules, List<Variant> variants) {
+			String scope, List<Rule> rules, List<Variant> variants, List<String> tables) {
 	}
 
 	public record Brand(String name, List<String> shops) {
@@ -94,10 +96,12 @@ public final class MetricContracts {
 			for (Map<String, Object> v : maps(x.get("variants"))) {
 				Map<String, Object> when = v.get("when") instanceof Map ? (Map<String, Object>) v.get("when") : Map.of();
 				variants.add(new Variant(str(v.get("name")), str(when.get("brand")), str(when.get("role")),
-						str(v.get("definition")), rules(v.get("rules"))));
+						str(v.get("definition")), rules(v.get("rules")),
+						strings(v.get("tables")).stream().map(MetricContracts::lower).toList()));
 			}
 			metrics.add(new Metric(str(x.get("name")), strings(x.get("triggers")), pattern(x.get("question_pattern")),
-					str(x.get("definition")), str(x.get("scope")), rules(x.get("rules")), variants));
+					str(x.get("definition")), str(x.get("scope")), rules(x.get("rules")), variants,
+					strings(x.get("tables")).stream().map(MetricContracts::lower).toList()));
 		}
 		List<Brand> brands = new ArrayList<>();
 		for (Map<String, Object> b : maps(m.get("brands"))) {
