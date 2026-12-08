@@ -211,6 +211,96 @@
 >
 > **复盘**。三点。第一，整体 EX 只从 71.2% 到 73.1%，在噪声里，我不讲成准确率提升；这套机制的价值是可复核。第二，粒度检查误标的 4 道对题，其实是一对多的写法，只是当前数据恰好一对一，按设计会退回重写一次，这是规则的真实代价。第三，粒度规则第一版在 8 条保留集标准答案上误报，我据此改了两处，所以"0 误报"不是完全干净的数，我会主动说。下一步是把"拦下后模型能不能改对"放进端到端回放里测。
 
+### 方案怎么做（细节，被追问"具体怎么实现"时讲）
+
+**整体顺序**。所有检查都在 `SqlExecuteNode` 里、真正执行之前按固定顺序跑，任何一步不过就带原因退回 SQL 生成：
+
+```
+模型生成的 SQL
+ → ① SqlGuard：语法 / 只读 / 表白名单 / 带别名字段存在（JSqlParser，fail closed）
+ → ② MetricRuleChecker：口径合约（命中合约指标时才查）
+ → ③ GrainChecker：join 粒度 / 汇总表没汇总 / 时间粒度
+ → ④ RowPermissionRewriter：按登录用户把受控表换成带过滤的派生表
+ → ⑤ 只读执行（只读账号 + readOnly 连接 + 30 s + 1000 行）
+ → ⑥ 失败：SqlErrorClassifier 分类 + 修复提示；成功且用了汇总表：SummaryReconciler 对账
+```
+②③共用每步 2 次的重写额度；额度用完仍违规，就照常执行，但结果打上"口径待确认"，报告必须引用这个标记。
+
+**A. 口径合约长什么样**（`resources/gbi/metric-contracts.yml`，节选"销售额"）：
+
+```yaml
+- name: 销售额
+  triggers: [销售额, 营业额, 销售收入, 卖了多少钱]
+  tables: [trd_order]                         # 钉表用
+  scope: "排除关单只用于算销售额本身，查缺货/退款的步骤不要排除"
+  rules:
+    - forbid_sources: [trd_daily_shop_sales.paid_amount]       # 不许用日汇总表
+      hint: "销售额要从 trd_order 算，日汇总表含支付后关闭的单"
+    - when_aggregates: [trd_order.pay_amount]                  # 聚合了实付时才查
+      require_mention: [trd_order.order_status]                # 必须处理订单状态
+      fix: {table: trd_order, where: "{t}.order_status NOT IN ('CANCELLED','CLOSED')"}
+  variants:
+    - name: 青岚合同口径
+      when: {brand: 青岚}
+      rules: [{when_aggregates: [trd_order.pay_amount], require_literal: ["1.13"]}]
+    - name: 财务确认口径
+      when: {role: finance}
+      rules: [{require_any_source: [trd_daily_shop_sales.net_sales, trd_refund.refund_amount]}]
+```
+
+**B. 合约检查怎么判**（`MetricRuleChecker.check`）：
+1. JSqlParser 解析 SQL，建"别名 → 表"映射（含子查询、CTE），把每个列引用解析成 `表.列`；没带前缀的列，在这个库里列名唯一时也能解析（对账那里踩过坑）。
+2. 收集三个集合：**所有引用的列**、**出现在 WHERE / ON / HAVING / GROUP BY 里的列**、**聚合函数参数里的列**。
+3. 对命中指标的每条规则：先看适用条件（`when_aggregates` 的列在不在聚合集合里、`question_pattern` 匹不匹配问题），再逐项判：`forbid_sources` 在引用集合里 → 违规；`forbid_filters` 在条件集合里 → 违规；`require_mention` 不在条件集合里 → 违规；`require_literal` 不在 SQL 文本里 → 违规。
+4. 违规时返回 `规则名 + 违规的列 + hint`，写进重写原因，回到 SQL 生成。
+5. **自动补齐**：同一条规则第二次还违规、且配了 `fix`，系统找到该表在 SQL 里的别名，把 `{t}` 替换成别名，用 AND 拼进**引用了这张表的那一层 SELECT** 的 WHERE；补完重新过①②，避免补出非法 SQL。只补"漏条件"，用错表、用错列不改。
+
+**C. 口径怎么按身份解析**（`MetricContractResolver`，在证据召回阶段跑）：
+1. 触发词**最长匹配**（"销售收入"算销售额、不算收入）。
+2. 品牌：问题里只点名一个品牌就用它；没点名时，看登录用户的行级权限覆盖哪些店，`brands` 里店铺集合完全落在一个品牌内就是这个品牌（青岚运营只能看店 4、5 → 青岚）。多品牌或总部账号推不出来 → 通用口径。
+3. 角色：网关签名转发的 RuoYi 角色 key，进图状态 `GBI_USER_ROLES`。
+4. 变体从上到下第一个匹配的生效，整体替换定义和规则。
+5. 解析结果放在证据**最前面**，带理由，例如"本题销售额采用青岚合同口径（不含税），原因：你的数据权限只覆盖青岚的 2 家店"；其余口径只写进报告页脚"其他口径（本次未采用）"，不进 SQL 证据，免得诱导模型换口径。
+
+**D. 钉表怎么做**（`TableRelationNode`）：模型精选完表之后，取解析结果的 `tables`（如销售额 → `trd_order`），补进选表结果；再对"已选表 + 钉入表"在外键图上做广度优先，找连通它们的最短路径，把路径上的桥接表补进来，最多补 6 张。这样 B6 那种"只有日汇总表可选"的局面不会出现。
+
+**E. 粒度检查怎么判**（`GrainChecker`），拿真实错例 J13-1 走一遍：
+
+```sql
+-- 简化后的写法，问题是"自有 / 非自有品牌的销售额"
+SELECT b.is_own, SUM(o.pay_amount)
+FROM trd_order o
+JOIN trd_order_item i ON i.order_id = o.id
+JOIN prd_sku k  ON k.id = i.sku_id
+JOIN prd_spu sp ON sp.id = k.spu_id
+JOIN prd_brand b ON b.id = sp.brand_id
+GROUP BY b.is_own
+```
+1. 找聚合的"度量表"：`SUM(o.pay_amount)` → `trd_order`。
+2. 从 `trd_order` 出发，沿 ON / WHERE 里的**等值条件**广度优先：
+   - 进入 `trd_order_item`：被绑定的列是 `{order_id}`（和已访问的 `o.id` 相等）。它在 `table-grains.yml` 里没有声明 `order_id` 唯一，唯一键只有 `[id]` → **绑定列覆盖不了唯一键 → 一单会变多行 → FANOUT**。
+   - 对照：如果是 `JOIN dim_shop s ON s.id = o.shop_id`，绑定列 `{id}` 覆盖唯一键 `[id]` → 多对一，安全，继续往外走。
+   - 目标表 `fin_sales_target` 唯一键是 `[shop_id, month_key]`，只写 `ON t.shop_id = o.shop_id` → 只覆盖一半 → FANOUT（这就是放大 23 倍那个）；加上 `AND t.month_key = '2026-04'`（等于常量也算绑定）就安全。
+3. 子查询的粒度从它自己推：有 GROUP BY 就是分组列；有 DISTINCT 就是输出列；只有聚合没有分组就是"一行"。所以推荐的改法"先把明细按 order_id 聚合成子查询再 join"能通过检查。
+4. 非等值关联、看不出粒度的子查询 → 判"不确定"，放过。
+5. 违规提示写成可执行的改法："`trd_order_item` 与 `trd_order` 是一对多，`SUM(o.pay_amount)` 会被重复计算。请先在子查询里按 order_id 聚合后再 JOIN，或用 EXISTS；按商品维度拆金额请用 `trd_order_item.pay_share`。"
+
+另外两条规则：
+- **DETAIL_ROWS**：读了声明 `time` 列的周期表（如 `trd_daily_sku_sales`），SQL 没有聚合、没有 GROUP BY、时间条件是区间、按这张表的度量 ORDER BY 再 LIMIT → 判为"把日明细当月合计排名"。
+- **TIME_GRAIN**：问题里有"每月 / 按月 / 环比上个月"而最外层按日期分组，或问"每天"却按月分组；只在计划只有一个 SQL 步时查。
+
+**F. 汇总表对账怎么做**（`SummaryReconciler`，执行成功后）：SQL 读了 `trd_daily_shop_sales` 时，用 JSqlParser 把它原地替换成一个**同名别名的派生表**：
+```sql
+(SELECT DATE(paid_at) AS stat_date, shop_id, SUM(pay_amount) AS paid_amount, ...
+   FROM trd_order WHERE paid_at IS NOT NULL GROUP BY DATE(paid_at), shop_id) AS t
+```
+模型的 SQL 其余部分不动，在用户的数据权限下再跑一次，和原结果比，不一致提示 ETL 问题；再换成只含 `order_status IN ('CANCELLED','CLOSED')` 的版本跑一次，算关单占比，超过 5% 写进结果说明。和行级权限改写是同一个机制，不调模型。
+
+**G. 报告证据台账怎么做**（`EvidenceLedger`）：
+1. 写报告前，每步按确定信息标状态：有结果 = 已完成；被自动补过条件 = 口径由系统补齐；额度用完仍违规 = 口径待确认；零行 = 未定；Python 降级或 SQL 步受阻 = 受阻；没跑到 = 未执行。连同规则写进报告 prompt："受阻和未执行的步骤不许给任何数字、名称或结论；零行写'未定'不写 0"。
+2. 写完后抽取正文里的金额（|x| ≥ 100，换算"万"）、计数（"12 单""7 个仓库"）、实体名（仓库、店铺），逐个去各步结果里找出处：单元格、列合计、分组小计、同列两值之差、行数，金额容差 0.5%。
+3. 有找不到的，带清单让模型重写一次，再核一次；仍找不到的列在页脚"证据核对（系统生成）"里，连同每步状态、用了哪个口径、对账提示。
+
 ### 为什么不用别的方案
 | 备选 | 为什么没选 |
 |---|---|
@@ -473,6 +563,122 @@
 >
 > **结果与取舍**。需求池脚本已经跑在两次保留集上，归并结果直接变成合约和规则的候选：维度路径、COUNT 跨一对多、用审计时间当业务时间、日汇总表当明细用。后三类前面的粒度检查和合约已经覆盖一部分，维度路径是新的缺口。另外三件是设计，还没在评测上验证，我不报效果数字。取舍是：合约仍然由人审核后才生效，脚本只负责找证据和排序，不自动改合约。
 
+### 方案怎么做（细节）
+
+**0. 需求池（已实现，`eval/feedback/build_backlog.py`）**
+1. **收信号**：读每道题的 trace（一题一行，按 conversationId），取 5 类信号：EX 判错、结果零行、SQL 步受阻、错误类别、**原样重试**（本题生成过的 SQL 规范化大小写和空白后去重，重复的条数）。
+2. **归并**：按题族归并（`J09-1..4` 是同一个模板换参数，算一个需求）；同一题的多次重试只算一题，避免热度被放大。
+3. **打线索**：对错答的最终 SQL 跑几条便宜的规则，指向可能的资产缺口：`ADDR_REGION`（大区从收货地址取）、`COUNT_STAR_JOIN`（COUNT(*) 跨一对多 join）、`AUDIT_TIME`（用审计时间 created_time 当业务时间）、`DAILY_SUMMARY`（用了日汇总表）。线索只是"去看这里"，不当结论。
+4. **排序**：按受影响的独立题目数排；人工再看影响范围（是不是高频指标）和成本（改合约半小时，建物化表几天）。
+5. **路由**：每个题族归到一类资产动作——口径合约、维度路径、粒度声明、术语别名、召回、数据缺失——由人审核后改配置。
+6. **回放验证**：改完只重跑这个题族（4 个变体 × 两套配置）做回归，确认变对、不误伤，再进下一轮全量。
+
+这次跑出来的前几项和对应动作：
+
+| 题族 | 错答 | 线索 | 对应动作 |
+|---|---|---|---|
+| J09 出库单数 + 件数 | 8 | COUNT(*) 跨出库明细 | 粒度声明已覆盖（`wms_outbound_item` 一单多行），检查器已能拦 |
+| M08 大区客单价 | 8 | 收货地址取大区 | **新：维度路径契约**（下面 1） |
+| S04 供应商评分 | 7 | 同一 SQL 重复提交 17 次 | 术语别名："评分"= `scm_supplier.rating`；**新：结构化失败**（下面 2） |
+| J02 SKU 销量排名 | 6 | 日汇总表直接排名 | DETAIL_ROWS 已能拦 |
+| M11 按天看 GMV | 5 | 日汇总表 | GMV 合约补 `forbid_sources: trd_daily_shop_sales.gmv` 的适用范围 |
+| J14 / J23 / M15 | 11 | 审计时间 | 时间口径：每张表声明业务时间列（退款用 `refunded_at`，送达用 `delivered_at`），用 created_time 过滤就退回 |
+
+**1. 维度路径契约（设计）**
+
+*问题*：M08"华东和华南的客单价"，模型写的是：
+```sql
+FROM trd_order t
+JOIN trd_order_address ta ON t.id = ta.order_id
+JOIN dim_region dr ON ta.region_id = dr.id      -- 按收货地址取大区
+WHERE dr.big_region IN ('华东','华南') GROUP BY big_region
+```
+代运营看大区是按**店铺归属**（`trd_order.shop_id → dim_shop.region_id → dim_region`）。SQL 合法、粒度也没问题，语义检查也会觉得对，所以前面所有检查都放过了。
+
+*配置*：在合约里加维度定义，以及每个指标允许的维度：
+```yaml
+dimensions:
+  大区:     {column: dim_region.big_region,
+             path: ["trd_order.shop_id = dim_shop.id", "dim_shop.region_id = dim_region.id"]}
+  收货大区: {column: dim_region.big_region, triggers: [收货地, 买家所在, 发往],
+             path: ["trd_order.id = trd_order_address.order_id", "trd_order_address.region_id = dim_region.id"]}
+  平台:     {column: dim_platform.name, path: ["trd_order.shop_id = dim_shop.id", "dim_shop.platform_id = dim_platform.id"]}
+metrics:
+  - name: 客单价
+    allowed_dimensions: [大区, 收货大区, 平台, 店铺, 品牌, 日期]
+  - name: 投放花费
+    allowed_dimensions: [渠道, 日期]          # mkt_ad_spend 一行 = 渠道 × 天，不能按 SKU、店铺拆
+```
+
+*检查*（新的 `DimensionPathChecker`，放在 GrainChecker 后面，复用它的 join 图）：
+1. 先定"问的是哪个维度"：问题命中维度的 `triggers` 就用那个（说了"收货地"→ 收货大区），否则用同列的默认维度（大区）。
+2. 在 SQL 里找出这个维度列（`dim_region.big_region`）出现在 GROUP BY 或 WHERE 的位置。
+3. 从指标的来源表（`trd_order`）出发，沿 ON / WHERE 的等值条件做广度优先，记录走到 `dim_region` 的那条边序列：这里是 `trd_order.id = trd_order_address.order_id → trd_order_address.region_id = dim_region.id`。
+4. 和合约里的 `path` 逐条比，不一致 → 退回，提示："大区按店铺归属取：`trd_order.shop_id → dim_shop.region_id → dim_region`；如果要按收货地址，请在问题里说明"。共用每步 2 次的额度，不自动改写。
+5. **组合不合法**（指标 × 维度不在 `allowed_dimensions` 里，比如"投放花费按 SKU 拆"）：不生成 SQL，直接回复"投放花费只能按渠道和日期分析，可以改成按渠道看"，同时写一条需求池记录。这一步放在规划阶段做，比 SQL 写完再拦省一次模型调用。
+6. 规划器的证据里同时写上"客单价可按：大区（店铺归属）、平台、店铺……"，先引导，再检查。
+
+*验证计划*：① 离线：330 条标准 SQL 跑检查器，误报必须 0；保留集两次运行的最终 SQL 跑一遍，看 M08 的 8 条是否全部标出、其他对题是否误标。② 回放：在 Mac 上重跑 M08 四个变体，看退回后能否改对。③ 成本约 1 天（检查器复用 GrainChecker 的图，主要工作是写维度配置）。
+
+**2. 失败按原因决定动作（设计）**
+
+*问题*：现在的错误分类只告诉模型"是哪一类错"，下一步永远是"重写一次"。S04 一题在 PR13 里生成了 10 次 SQL，其中 7 次和之前某次一模一样；两次保留集一共 33 次原样重提交。
+
+*数据结构*：`SqlErrorClassifier` 的输出从一个类别扩成：
+```json
+{
+  "errorClass": "TABLE_SELECTION",
+  "cause": "UNKNOWN_COLUMN",
+  "retryable": false,
+  "fixable": true,
+  "action": "REWRITE",
+  "fixSuggestions": ["scm_supplier 没有 score 列；评分请用 scm_supplier.rating"],
+  "needsUserConfirm": false
+}
+```
+
+*原因 → 动作表*（`SQLExecutorDispatcher` 按 `action` 路由，不再一律回 SQL 生成）：
+
+| 原因（怎么识别） | 能重试 | 能改写 | 动作 |
+|---|---|---|---|
+| 表 / 列不存在（1146 / 1054、42P01 / 42703） | 否 | 是 | REWRITE，提示里附上那张表的真实列；同一张表连续 2 次 → 沿外键补表 |
+| 方言 / 函数不支持（1064 / 1305 / 1370） | 否 | 是 | REWRITE，附方言说明 |
+| 守卫 / 合约 / 粒度拦截 | 否 | 是 | REWRITE，附规则提示（现有） |
+| **和本步之前某条 SQL 完全相同** | 否 | 否 | **不执行**，直接 REPLAN 这一步，告诉规划器"上一次一模一样的 SQL 因为 X 失败" |
+| 超时，且 `EXPLAIN` 估算行数超过阈值（查询太重） | 否 | 需确认 | ASK_USER："按天拆到 30 天会扫 1.2 亿行，要不要改成按周 / 缩小到最近 7 天？"——改变问题范围必须用户确认，走人工审核同一个暂停机制 |
+| 超时，但估算不大、连接池活跃数高（库忙） | 是，等 30 s 一次 | 否 | WAIT_RETRY |
+| 无权限 / 行级权限过滤后无数据 | 否 | 否 | STOP，标"受阻"，告诉用户"你的账号没有 X 的权限"，不重试 |
+| 连接失败 | 是，退避 2 次 | 否 | WAIT_RETRY，仍失败 STOP |
+
+*实现点*：每个计划步骤维护一个"已提交 SQL 指纹"集合（规范化后取哈希）；生成节点产出的 SQL 先查指纹，命中就不执行。总预算不变（每步最多 10 次），但重复的不再消耗执行。
+
+*验证计划*：保留集重放，看"原样重提交"从 33 次降到 0（按构造应为 0），S04 这类题的尝试次数、总耗时、EX 有没有变化。
+
+**3. 查询前判断数据就绪（设计）**
+
+*问题*：每次运行有 6 道题返回空表。空表可能是业务上真没有，也可能是数据还没到；代运营里天猫、京东、抖音的投放和流量都是 T+1，到达时间还不一样。现在只有 B7 的事后处理：先执行，空了再去查最新日期。
+
+*数据*：一张就绪表 `gbi_data_readiness(table_name, part_key, latest_date, produced_at, mode)`（`part_key` 是平台或投放渠道），由一个定时任务刷新：
+```sql
+-- 投放：按投放渠道（各平台的投放工具）取最新日期
+SELECT c.code, MAX(a.stat_date) FROM mkt_ad_spend a JOIN mkt_channel c ON a.channel_id = c.id GROUP BY c.code;
+-- 店铺级 T+1 表：按平台取最新日期
+SELECT s.platform_id, MAX(t.stat_date) FROM trd_daily_shop_sales t JOIN dim_shop s ON t.shop_id = s.id GROUP BY s.platform_id;
+```
+合约里给周期表标生产模式：`mkt_ad_spend: T+1`、`fin_settlement: 月结（次月 5 日）`、`trd_order: 近实时`。
+
+*检查*（放在守卫之后、执行之前）：
+1. 从 SQL 的 WHERE 里读出这张表时间列的区间（复用【时间口径】已算好的半开区间），以及涉及哪些平台 / 渠道（有过滤就取过滤值，没有就是全部）。
+2. 和就绪表比：
+   - 全部覆盖 → 正常执行；
+   - 部分覆盖 → 执行，但结果说明写"抖音数据截至 4/29，4/30 未计入"，报告台账把这一步标"部分就绪"，不允许把缺的天当 0；
+   - 完全没覆盖 → 不执行，回复"投放数据 T+1 产出，今天的还没到，最新到 4/29；要看截至 4/29 的吗？"（改范围要用户确认）。
+3. 执行后仍是空表、且时间窗已就绪 → 才说"这段时间确实没有"。
+
+*验证计划*：挑保留集里的空结果题和 B7，人为把就绪表的日期往前调一天，看是否给出"未就绪"而不是空表；对正常题确认不多一次拦截。成本约半天。
+
+**没照搬的**：契约版本号 + Redis / OSS 两级缓存（我们单实例、合约是配置文件，重启生效；多实例时再加版本号，按版本取快照）；一键治理（没有真实的 Owner 和上架流程，需求池只出候选和证据，人改配置）。
+
 ### 为什么不用别的方案
 | 备选 | 为什么没选 |
 |---|---|
@@ -560,5 +766,6 @@
 
 ## 变更日志
 
+- 2026-12-08：难点 3、7 加"方案怎么做（细节）"：配置样例、判断算法、接在哪个节点、用真实错例 SQL 走一遍、验证计划。
 - 2026-12-08：加难点 7（借鉴淘宝闪购语义平台：需求池已实现，维度路径契约、结构化失败、就绪预判为设计）。
 - 2026-12-08：按 project-interview-answers 格式从 `docs/interview/`（00~14）重写；数字按 2026-11-29 保留集更新；每条简历一个难点，主难点为难点 3。
