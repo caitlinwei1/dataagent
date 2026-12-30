@@ -11,6 +11,10 @@
 | 划分 | dev 192 题（48 个题族，月份为 2026-02/03 及去年同期）；holdout 128 题（32 个题族，月份为 2026-04 及 2025-04/10/11/12）。题族和月份两个维度都不重叠 |
 | 口径 | 按 `dataset/metadata/business_terms.yaml`，例如 GMV 含运费、销售额按商品实付分摊、大区按店铺归属 |
 
+**数据版本**：`questions.jsonl` 的答案对应第二版数据（`gbi_ecommerce`）；改数据前的答案留在 `questions_v1.jsonl`。`check_gold.py` 可以核对答案和当前库是否一致。
+
+**第三版的 48 题**：`questions_v3.jsonl`（`build_questions_v3.py`），12 个题族，每族针对一种真实项目里出现过的错法。每题有 `expected_status`：正常 32、应说没有记录 4、应说数据未就绪 4、应反问 4、应答元数据 4；其中 36 题附一条常见的错误 SQL。开发 28、保留 20。`run_nl2sql.py` 还不会给后四类打分，这套题也还没有让模型跑过。
+
 ## 怎么打分
 
 `eval/scripts/run_nl2sql.py` 负责运行和打分。每道题开一个新会话，threadId 就是 conversationId。每次运行把完整的 SSE 流存进 `traces/<id>.jsonl`，结果记录里包括计划、每次生成的 SQL、守卫拦截、每次错误的分类、最终 SQL 和结果、耗时。

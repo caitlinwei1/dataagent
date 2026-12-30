@@ -50,15 +50,18 @@ def import_knowledge(api, aid):
 
 
 def main():
+    global META
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", default="http://localhost:8065")
     ap.add_argument("--type", default="mysql", choices=["mysql", "postgresql"])
     ap.add_argument("--name", default="电商经营分析")
     ap.add_argument("--db", default="gbi_ecommerce", help="MySQL database (gbi_ecommerce_partial for the comment ablation)")
+    ap.add_argument("--meta", default=META, help="metadata directory (dataset/v3/metadata for gbi_ecommerce_v3)")
     ap.add_argument("--skip-knowledge", action="store_true")
     ap.add_argument("--semantic-only", type=int, metavar="AGENT_ID")
     ap.add_argument("--knowledge-only", type=int, metavar="AGENT_ID", help="only import knowledge + init for an existing agent")
     a = ap.parse_args()
+    META = os.path.abspath(a.meta)
     api = a.api
 
     if a.semantic_only:
@@ -75,9 +78,9 @@ def main():
                   connectionUrl=f"jdbc:mysql://127.0.0.1:13306/{a.db}?useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true",
                   status="active", description="电商经营分析 86 表（只读账号）")
     else:
-        ds = dict(name=f"gbi_ecommerce (PostgreSQL, 只读)", type="postgresql", host="127.0.0.1", port=15432, databaseName="postgres",
+        ds = dict(name=f"{a.db} (PostgreSQL, 只读)", type="postgresql", host="127.0.0.1", port=15432, databaseName="postgres",
                   username="gbi_reader", password="gbi_reader_local",
-                  connectionUrl="jdbc:postgresql://127.0.0.1:15432/postgres?currentSchema=gbi_ecommerce",
+                  connectionUrl=f"jdbc:postgresql://127.0.0.1:15432/postgres?currentSchema={a.db}",
                   status="active", description="电商经营分析 86 表（只读账号，Hologres 替身）")
     ds = unwrap(call(api, "POST", "/api/datasource", ds))
     dsid = ds["id"]

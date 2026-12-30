@@ -1,0 +1,163 @@
+{
+  "wrong_sql" : 36,
+  "caught_this_turn" : 0,
+  "caught_with_context" : 4,
+  "gold_sql" : 36,
+  "gold_flagged" : 0,
+  "by_trap_total_thisTurn_withContext" : {
+    "V01 币种未折算" : [ 4, 0, 0 ],
+    "V02 币种未折算" : [ 4, 0, 0 ],
+    "V04 多轮只改一个条件" : [ 4, 0, 0 ],
+    "V05 多轮换了来源表" : [ 4, 0, 4 ],
+    "V06 去重后粒度塌缩" : [ 4, 0, 0 ],
+    "V07 明细代替统计后被截断" : [ 4, 0, 0 ],
+    "V08 用户叫法和库里不一致" : [ 4, 0, 0 ],
+    "V09 同名主体分不清角色" : [ 4, 0, 0 ],
+    "V10 数据未就绪当成 0" : [ 4, 0, 0 ]
+  },
+  "cases" : [ {
+    "id" : "V01-1/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V01-2/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V01-3/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V01-4/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V02-1/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V02-2/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V02-3/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V02-4/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V04-1/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V04-2/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V04-3/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V04-4/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V05-1/wrong",
+    "with_context" : [ "METRIC [销售额] 用了不符合口径的字段 trd_daily_shop_sales.paid_amount。销售额要从订单明细 trd_order 计算并排除取消/关闭订单；日汇总表的 paid_amount 含支付后被关闭（缺货关单）的订单，不是销售额口径" ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V05-2/wrong",
+    "with_context" : [ "METRIC [销售额] 用了不符合口径的字段 trd_daily_shop_sales.paid_amount。销售额要从订单明细 trd_order 计算并排除取消/关闭订单；日汇总表的 paid_amount 含支付后被关闭（缺货关单）的订单，不是销售额口径" ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V05-3/wrong",
+    "with_context" : [ "METRIC [销售额] 用了不符合口径的字段 trd_daily_shop_sales.paid_amount。销售额要从订单明细 trd_order 计算并排除取消/关闭订单；日汇总表的 paid_amount 含支付后被关闭（缺货关单）的订单，不是销售额口径" ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V05-4/wrong",
+    "with_context" : [ "METRIC [销售额] 用了不符合口径的字段 trd_daily_shop_sales.paid_amount。销售额要从订单明细 trd_order 计算并排除取消/关闭订单；日汇总表的 paid_amount 含支付后被关闭（缺货关单）的订单，不是销售额口径" ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V06-1/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V06-2/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V06-3/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V06-4/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V07-1/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V07-2/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V07-3/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V07-4/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V08-1/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V08-2/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V08-3/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V08-4/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V09-1/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V09-2/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V09-3/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V09-4/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V10-1/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V10-2/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V10-3/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  }, {
+    "id" : "V10-4/wrong",
+    "with_context" : [ ],
+    "this_turn" : [ ]
+  } ]
+}
